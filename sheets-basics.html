@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Таблици и формули | IT Playground Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      background: var(--panel);
+      box-shadow: 0 14px 35px rgba(18, 32, 58, 0.08);
+    }
+    .panel h2 { font-size: clamp(1.35rem, 2.2vw, 1.8rem); margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+    .panel h3 { margin: 22px 0 8px; font-size: 1.15rem; }
+    .panel p, .panel li { color: #3d4757; line-height: 1.6; }
+    .section { margin-top: 22px; scroll-margin-top: 90px; }
+    .num-badge { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 1rem; font-weight: 900; background: linear-gradient(135deg, var(--blue), var(--rose)); }
+
+    /* Съдържание */
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .toc a { text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; background: #fff; font-weight: 800; color: var(--blue-dark); }
+    .toc a:hover { border-color: var(--blue); background: #eef4ff; }
+
+    .learn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; margin-top: 10px; }
+    .rules { padding: 0; margin: 10px 0; list-style: none; display: grid; gap: 8px; }
+    .rules li { border-radius: 14px; padding: 10px 14px; background: #f4f7fb; }
+    .rules li b { color: var(--blue-dark); }
+    .big-rule { border-radius: 16px; padding: 12px 16px; background: #eef4ff; color: #0f3f99; font-weight: 800; line-height: 1.5; margin: 10px 0; }
+    .good-bad { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .good-bad div { border-radius: 14px; padding: 10px 14px; font-weight: 700; line-height: 1.5; }
+    .good-bad .g { background: #ecfdf3; color: #05603a; }
+    .good-bad .b { background: #fde8ee; color: #8a1538; }
+    kbd, code { font-family: Consolas, "Courier New", monospace; background: #eef4ff; color: #0f3f99; border-radius: 6px; padding: 1px 6px; font-size: 0.92em; font-weight: 700; }
+    kbd { border: 1px solid #c7d7f5; border-bottom-width: 2px; }
+
+    /* Демо и упражнение */
+    .box-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 8px; }
+    .box-label span { color: var(--muted); font-size: 0.78rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+    .replay { border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 0.85rem; color: var(--blue-dark); cursor: pointer; }
+    .replay:hover { border-color: var(--blue); }
+    .demo + .demo { margin-top: 16px; }
+    .practice { margin-top: 18px; border-radius: 20px; padding: 18px; background: linear-gradient(180deg, #fff7e6, #fffdf8); border: 1px solid #f7d79a; }
+    .practice h3 { margin: 0 0 6px; }
+    .practice .task { font-weight: 800; font-size: 1.05rem; margin: 0 0 10px; }
+    .practice .task code { font-size: 1.05em; }
+    .score { float: right; border-radius: 999px; padding: 4px 12px; background: #067647; color: #fff; font-weight: 800; font-size: 0.85rem; }
+    .practice-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+
+    /* Мини таблица */
+    .sheet { border: 1px solid #cfd6e2; border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 10px 26px rgba(18, 32, 58, 0.08); }
+    .sh-top { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid #e4e7ec; background: #f8fafc; align-items: center; }
+    .namebox { flex: none; min-width: 64px; padding: 4px 8px; border: 1px solid #cfd6e2; border-radius: 6px; font: 700 0.85rem Consolas, "Courier New", monospace; background: #fff; text-align: center; }
+    .namebox.pulse { animation: pulse 0.9s ease; }
+    .fx { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; border: 1px solid #cfd6e2; border-radius: 6px; padding: 4px 8px; background: #fff; font: 0.88rem Consolas, "Courier New", monospace; min-height: 29px; }
+    .fx i { color: var(--muted); font-style: italic; flex: none; }
+    .bar { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-wrap { position: relative; }
+    .grid { display: grid; font-size: 0.9rem; user-select: none; -webkit-user-select: none; outline: none; }
+    .grid > div { position: relative; border-right: 1px solid #e4e7ec; border-bottom: 1px solid #e4e7ec; height: 32px; display: flex; align-items: center; padding: 0 6px; overflow: hidden; white-space: nowrap; min-width: 0; transition: background 0.2s; }
+    .grid .ch, .grid .rh, .grid .corner { background: #f1f4f9; color: #5b6678; font-weight: 700; justify-content: center; font-size: 0.8rem; padding: 0; }
+    .grid .ch.hl, .grid .rh.hl { background: #d3e3fd; color: #0b57d0; }
+    .grid .cell.in { background: #e8f0fe; }
+    .grid .cell.n { justify-content: flex-end; }
+    .grid .cell.head { font-weight: 800; }
+    .grid .cell.err { color: #b42318; font-weight: 800; }
+    .grid .cell.ref1 { box-shadow: inset 0 0 0 2px #1a73e8; background: #e8f0fe; }
+    .grid .cell.ref2 { box-shadow: inset 0 0 0 2px #e37400; background: #fef3e0; }
+    .grid .cell.editing { box-shadow: inset 0 0 0 2px #1a73e8; background: #fff; justify-content: flex-start; }
+    .grid .cell.flash { animation: flash 1s ease; }
+    .grid .cell.good { background: #d1fadf; }
+    .grid .cell.bad { background: #fde8ee; }
+    .sh-wrap .ed { position: absolute; z-index: 4; border: 2px solid #1a73e8; padding: 0 5px; font-family: inherit; outline: none; background: #fff; opacity: 0; border-radius: 0; }
+    .sh-wrap .ed.on { opacity: 1; }
+    .clickable .grid .cell { cursor: cell; }
+    .clickable .grid { touch-action: none; }
+    .caret { display: inline-block; width: 1.5px; height: 1.05em; background: #162033; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+    .selbox, .fillbox, .handle { position: absolute; display: none; pointer-events: none; }
+    .selbox { border: 2px solid #1a73e8; transition: left 0.15s, top 0.15s, width 0.15s, height 0.15s; }
+    .fillbox { border: 2px dashed #5f6368; }
+    .handle { width: 9px; height: 9px; margin: -6px 0 0 -6px; background: #1a73e8; border: 1.5px solid #fff; }
+    .handle.big { animation: grow 0.9s ease infinite alternate; }
+    .cursor { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: 0; transition: transform 0.55s cubic-bezier(0.4, 0.1, 0.2, 1), opacity 0.3s; }
+    .cursor.show { opacity: 1; }
+    .cursor svg { display: block; position: relative; }
+    .cursor .arrow { margin: -2px 0 0 -3px; }
+    .cursor .plusicon { display: none; margin: -11px 0 0 -11px; }
+    .cursor.plus .arrow { display: none; }
+    .cursor.plus .plusicon { display: block; }
+    .cursor .ring { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(26, 115, 232, 0.35); transform: scale(0); }
+    .cursor.press .ring { animation: ring 0.35s ease-out; }
+    .cursor.down .ring { transform: scale(0.75); }
+    .keycap { position: absolute; right: 10px; bottom: 10px; z-index: 6; font: 800 0.95rem Consolas, "Courier New", monospace; background: #162033; color: #fff; border-radius: 8px; padding: 6px 12px; box-shadow: 0 3px 0 #000; opacity: 0; transform: translateY(8px); transition: 0.25s; pointer-events: none; }
+    .keycap.show { opacity: 1; transform: none; }
+    .caption { margin: 0; padding: 10px 12px; background: #eef4ff; color: #0f3f99; font-weight: 800; line-height: 1.4; min-height: 48px; border-top: 1px solid #e4e7ec; }
+
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+    @keyframes pulse { 30% { background: #fff3c4; transform: scale(1.12); } }
+    @keyframes flash { 0%, 40% { background: #fff3c4; } }
+    @keyframes grow { to { transform: scale(1.6); } }
+
+    /* Обратна връзка */
+    .fb { margin-top: 10px; border-radius: 14px; padding: 10px 14px; font-weight: 700; line-height: 1.5; }
+    .fb.ok { background: #ecfdf3; color: #05603a; }
+    .fb.no { background: #fde8ee; color: #8a1538; }
+    .fb.info { background: #eef4ff; color: #0f3f99; }
+    .fb:empty { display: none; }
+    .tasks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    .tasks li { border-radius: 12px; padding: 8px 12px; background: #fff; border: 1px solid #f0e0bb; font-weight: 700; }
+    .tasks li::before { content: "○ "; color: var(--muted); }
+    .tasks li.done { background: #ecfdf3; border-color: #a6f4c5; color: #05603a; }
+    .tasks li.done::before { content: "✓ "; color: #067647; }
+    .tip { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+    .formula-in { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .formula-in label { font: 800 1rem Consolas, "Courier New", monospace; }
+    .formula-in input { flex: 1; min-width: 140px; border: 2px solid #cfd6e2; border-radius: 10px; padding: 9px 12px; font: 1.05rem Consolas, "Courier New", monospace; }
+    .formula-in input:focus { border-color: var(--blue); outline: none; }
+    .go { border: 0; border-radius: 10px; padding: 10px 16px; background: var(--blue); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+
+    /* Тест с избор */
+    .qnum { margin: 0 0 4px; color: var(--muted); font-size: 0.8rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+    .qtext { font-weight: 800; font-size: 1.05rem; margin: 6px 0 10px; }
+    .opts { display: grid; gap: 8px; }
+    .opt { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #fff; font: inherit; text-align: left; cursor: pointer; font-weight: 700; }
+    .opt:hover:not(:disabled) { border-color: var(--blue); background: #f5f9ff; }
+    .opt.ok { background: #d1fadf; border-color: #32d583; }
+    .opt.no { background: #fde8ee; border-color: #f4a3b8; }
+    .opt:disabled { cursor: default; }
+    .opt code { background: none; padding: 0; }
+    .next { margin-top: 10px; }
+    .mini-view { display: inline-flex; flex-direction: column; border: 1px solid #cfd6e2; border-radius: 10px; overflow: hidden; font: 0.95rem Consolas, "Courier New", monospace; margin-bottom: 4px; max-width: 100%; }
+    .mini-view .mb { padding: 5px 10px; background: #f8fafc; border-bottom: 1px solid #e4e7ec; color: #3d4757; }
+    .mini-view .mb i { color: var(--muted); margin-right: 6px; }
+    .mini-view .mc { padding: 8px 12px; font-weight: 800; min-width: 120px; }
+    .mini-view .mc.err { color: #b42318; }
+
+    /* Функции и грешки */
+    .fn-cards, .err-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .fn { border-radius: 18px; padding: 14px; background: #f4f7fb; }
+    .fn b { display: block; font: 900 1.15rem Consolas, "Courier New", monospace; color: var(--blue-dark); }
+    .fn span { display: block; font-weight: 800; margin: 2px 0 6px; }
+    .fn small { color: var(--muted); line-height: 1.4; display: block; }
+    .err-cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .errc { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: #fff; }
+    .errc h4 { margin: 8px 0 4px; font-size: 1rem; }
+    .errc p { margin: 0 0 6px; font-size: 0.95rem; }
+    .errc .fix { color: #05603a; font-weight: 700; }
+
+    .remember { margin-top: 22px; border-radius: 24px; padding: 22px; color: #fff; background: linear-gradient(135deg, #123a8f, #1664d9 55%, #d83f6a); }
+    .remember h2 { color: #fff; margin-top: 0; }
+    .remember p { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; line-height: 1.6; }
+    .remember code { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+    @media (max-width: 980px) {
+      .learn, .practice-grid { grid-template-columns: 1fr; }
+      .fn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .panel { padding: 16px; border-radius: 20px; }
+      .practice { padding: 14px; }
+      .good-bad { grid-template-columns: 1fr; }
+      .grid { font-size: 0.82rem; }
+      .grid > div { padding: 0 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor, .selbox { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">IT</span><span><strong>IT Playground Hub</strong><small>6. клас</small></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="main-nav" id="main-nav">
+      <a href="index.html">Начало</a>
+      <a href="grade-6.html">6. клас</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero grade-six">
+      <p class="eyebrow">6. клас · Преговор · Google Таблици</p>
+      <h1>Таблици и формули</h1>
+      <p>Всичко важно от миналата година на една страница. Гледай кратката анимация, после се пробвай сам в упражнението под нея.</p>
+      <nav class="toc" aria-label="Съдържание">
+        <a href="#cell">1. Клетка</a>
+        <a href="#range">2. Диапазон</a>
+        <a href="#data">3. Данни</a>
+        <a href="#formula">4. Формула</a>
+        <a href="#functions">5. Функции</a>
+        <a href="#errors">6. Грешки</a>
+      </nav>
+    </section>
+
+    <!-- 1. Клетка -->
+    <section class="panel section" id="cell">
+      <h2><span class="num-badge">1</span>Клетка и адрес</h2>
+      <div class="learn">
+        <div>
+          <p>Таблицата е мрежа от <b>клетки</b>. Всяка клетка има <b>адрес</b>: първо буквата на колоната, после числото на реда.</p>
+          <p class="big-rule">B3 = колона B, ред 3</p>
+          <ul class="rules">
+            <li>Адресът на избраната клетка се вижда <b>горе вляво</b>, в полето до <code>fx</code>.</li>
+            <li>Буквата е винаги първа: <code>B3</code>, не <code>3B</code>.</li>
+          </ul>
+        </div>
+        <div class="demo" data-demo="address">
+          <p class="box-label"><span>Гледай</span><button class="replay" type="button">↻ Отначало</button></p>
+          <div class="sheet"></div>
+        </div>
+      </div>
+      <div class="practice">
+        <span class="score" id="clickScore">0 / 5</span>
+        <h3>Пробвай</h3>
+        <p class="task" id="clickTask"></p>
+        <div class="clickable"><div class="sheet" id="clickSheet"></div></div>
+        <div class="fb" id="clickFb"></div>
+      </div>
+    </section>
+
+    <!-- 2. Диапазон -->
+    <section class="panel section" id="range">
+      <h2><span class="num-badge">2</span>Ред, колона, диапазон</h2>
+      <div class="learn">
+        <div>
+          <ul class="rules">
+            <li><b>Колона</b> – отвесно, има буква: A, B, C…</li>
+            <li><b>Ред</b> – хоризонтално, има число: 1, 2, 3…</li>
+            <li>Клик върху <b>буквата</b> маркира цялата колона. Клик върху <b>числото</b> – целия ред.</li>
+            <li><b>Диапазон</b> – група клетки една до друга. Пише се: първа клетка, две точки, последна клетка.</li>
+          </ul>
+          <p class="big-rule"><code>A1:B5</code> = всички клетки от A1 до B5</p>
+          <h3>Два начина да маркираш</h3>
+          <ul class="rules">
+            <li><b>С мишката:</b> натисни първата клетка, задръж и дърпай до последната.</li>
+            <li><b>Със Shift:</b> кликни първата клетка, задръж <kbd>Shift</kbd> и кликни последната. Удобно за големи диапазони.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="demo" data-demo="drag">
+            <p class="box-label"><span>Гледай: с мишката</span><button class="replay" type="button">↻ Отначало</button></p>
+            <div class="sheet"></div>
+          </div>
+          <div class="demo" data-demo="shift">
+            <p class="box-label"><span>Гледай: със Shift</span><button class="replay" type="button">↻ Отначало</button></p>
+            <div class="sheet"></div>
+          </div>
+        </div>
+      </div>
+      <div class="practice">
+        <span class="score" id="rangeScore">0 / 4</span>
+        <h3>Пробвай</h3>
+        <p class="task" id="rangeTask"></p>
+        <div class="clickable"><div class="sheet" id="rangeSheet"></div></div>
+        <p class="tip">Дърпай с мишката или с пръст. На компютър можеш и със <kbd>Shift</kbd> + клик.</p>
+        <div class="fb" id="rangeFb"></div>
+      </div>
+    </section>
+
+    <!-- 3. Данни -->
+    <section class="panel section" id="data">
+      <h2><span class="num-badge">3</span>Въвеждане и поправяне</h2>
+      <div class="learn">
+        <div>
+          <ul class="rules">
+            <li><b>Пишеш:</b> кликни клетката и пиши.</li>
+            <li><kbd>Enter</kbd> – готово. Отиваш на клетката отдолу.</li>
+            <li><kbd>Esc</kbd> – отказ, нищо не се записва.</li>
+            <li><b>Поправяш:</b> двоен клик (или <kbd>F2</kbd>) – пишеш, без да триеш всичко.</li>
+            <li><kbd>Delete</kbd> – изтрива съдържанието на клетката.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> – връща последното действие.</li>
+          </ul>
+          <p class="big-rule">В клетка с число пиши <b>само числото</b>: <code>5</code>, не <code>5 бр.</code></p>
+        </div>
+        <div class="demo" data-demo="entry">
+          <p class="box-label"><span>Гледай</span><button class="replay" type="button">↻ Отначало</button></p>
+          <div class="sheet"></div>
+        </div>
+      </div>
+      <div class="practice">
+        <h3>Пробвай</h3>
+        <div class="practice-grid">
+          <div class="clickable"><div class="sheet" id="editSheet"></div></div>
+          <div>
+            <ul class="tasks" id="editTasks">
+              <li data-t="0">В A4 напиши <b>Молив</b>.</li>
+              <li data-t="1">В B4 напиши <b>3</b>.</li>
+              <li data-t="2">В B2 поправи 5 на <b>6</b>.</li>
+              <li data-t="3">Изтрий числото в B3.</li>
+            </ul>
+            <p class="tip">Кликни клетка и пиши. <kbd>Enter</kbd> – готово. Двоен клик – поправяш.</p>
+            <div class="fb" id="editFb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Формула -->
+    <section class="panel section" id="formula">
+      <h2><span class="num-badge">4</span>Формула</h2>
+      <div class="learn">
+        <div>
+          <ul class="rules">
+            <li><b>1.</b> Формулата започва със <code>=</code>. Без него е просто текст.</li>
+            <li><b>2.</b> Пиши <b>адреси</b>, не числа.</li>
+            <li><b>3.</b> Натисни <kbd>Enter</kbd> – в клетката се вижда резултатът, а формулата – горе в реда <code>fx</code>.</li>
+          </ul>
+          <div class="good-bad">
+            <div class="g">✓ <code>=B2*C2</code><br>Сменяш числото – резултатът се сменя сам.</div>
+            <div class="b">✗ <code>=3*2</code><br>Резултатът остава 6 завинаги.</div>
+          </div>
+          <p>Знаци: <code>+</code> събиране, <code>-</code> изваждане, <code>*</code> умножение, <code>/</code> деление.</p>
+        </div>
+        <div class="demo" data-demo="formula">
+          <p class="box-label"><span>Гледай</span><button class="replay" type="button">↻ Отначало</button></p>
+          <div class="sheet"></div>
+        </div>
+      </div>
+      <div class="practice">
+        <h3>Пробвай</h3>
+        <div class="practice-grid">
+          <div class="sheet" id="fSheet"></div>
+          <div>
+            <p class="task">Напиши формула за D2: колко струват всички тетрадки?</p>
+            <div class="formula-in">
+              <label for="fInput">D2</label>
+              <input id="fInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="=...">
+              <button class="go" id="fGo" type="button">Провери</button>
+            </div>
+            <div class="fb" id="fFb"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Дърпане надолу</h3>
+      <div class="learn">
+        <div>
+          <p>Една формула стига за целия стълб. Не я пиши на всеки ред.</p>
+          <ul class="rules">
+            <li><b>1.</b> Кликни клетката с формулата.</li>
+            <li><b>2.</b> Хвани <b>синьото квадратче</b> долу вдясно. Курсорът става <b>+</b>.</li>
+            <li><b>3.</b> Дърпай надолу до последния ред и пусни.</li>
+          </ul>
+          <p class="big-rule">Адресите се сменят сами: на ред 3 формулата е <code>=B3*C3</code>, на ред 4 – <code>=B4*C4</code>.</p>
+        </div>
+        <div class="demo" data-demo="fill">
+          <p class="box-label"><span>Гледай</span><button class="replay" type="button">↻ Отначало</button></p>
+          <div class="sheet"></div>
+        </div>
+      </div>
+      <div class="practice">
+        <h3>Пробвай</h3>
+        <div id="fillQuiz"></div>
+      </div>
+    </section>
+
+    <!-- 5. Функции -->
+    <section class="panel section" id="functions">
+      <h2><span class="num-badge">5</span>SUM, AVERAGE, MIN, MAX</h2>
+      <p>Функцията работи с цял диапазон наведнъж. Пише се: <code>=</code>, име, скоби, диапазон в скобите.</p>
+      <div class="fn-cards">
+        <div class="fn"><b>SUM</b><span>сбор</span><small>Събира всички числа. „Колко общо?“</small></div>
+        <div class="fn"><b>AVERAGE</b><span>средно</span><small>Средно аритметично. „Колко средно?“</small></div>
+        <div class="fn"><b>MIN</b><span>най-малкото</span><small>Най-малкото число. „Кой е най-слабият?“</small></div>
+        <div class="fn"><b>MAX</b><span>най-голямото</span><small>Най-голямото число. „Кой е най-добрият?“</small></div>
+      </div>
+      <div class="learn">
+        <div>
+          <p class="big-rule"><code>=SUM(B2:B6)</code></p>
+          <ul class="rules">
+            <li>Напиши <code>=SUM(</code>, после <b>маркирай диапазона с мишката</b> – адресите се пишат сами.</li>
+            <li>Затвори скобата <code>)</code> и натисни <kbd>Enter</kbd>.</li>
+            <li>Между адресите има <b>две точки</b> <code>:</code>, не тире.</li>
+          </ul>
+        </div>
+        <div class="demo" data-demo="sum">
+          <p class="box-label"><span>Гледай</span><button class="replay" type="button">↻ Отначало</button></p>
+          <div class="sheet"></div>
+        </div>
+      </div>
+      <div class="practice">
+        <h3>Пробвай</h3>
+        <p class="tip" style="margin-top:0">Резултатите от 5 теста са в <code>B2:B6</code>: 7, 9, 4, 10, 5.</p>
+        <div id="fnQuiz"></div>
+      </div>
+    </section>
+
+    <!-- 6. Грешки -->
+    <section class="panel section" id="errors">
+      <h2><span class="num-badge">6</span>Чести грешки</h2>
+      <p>Виждаш нещо странно в клетката? Намери го тук.</p>
+      <div class="err-cards" id="errCards"></div>
+      <div class="practice">
+        <h3>Намери грешката</h3>
+        <div id="errQuiz"></div>
+      </div>
+    </section>
+
+    <section class="remember">
+      <h2>Запомни</h2>
+      <p>Адрес: буква + число. <code>B3</code></p>
+      <p>Диапазон: първа : последна клетка. <code>A1:B5</code></p>
+      <p>Формулата започва със <code>=</code> и използва адреси, не числа.</p>
+      <p>Една формула + дърпане надолу = готов цял стълб.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const L = 'ABCDEFGH';
+    const STOP = Symbol('stop');
+    const pa = a => ({ c: L.indexOf(a[0]), r: +a.slice(1) });
+    const AD = (c, r) => L[c] + r;
+    const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    function box(a, b) {
+      const p = pa(a), q = pa(b);
+      const c1 = Math.min(p.c, q.c), c2 = Math.max(p.c, q.c), r1 = Math.min(p.r, q.r), r2 = Math.max(p.r, q.r);
+      const cells = [];
+      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) cells.push(AD(c, r));
+      return { c1, c2, r1, r2, cells, name: (c1 === c2 && r1 === r2) ? AD(c1, r1) : AD(c1, r1) + ':' + AD(c2, r2) };
+    }
+    const isNum = v => /^-?\d+([.,]\d+)?$/.test(String(v).trim());
+
+    /* ---------- Мини таблица ---------- */
+    class Sheet {
+      constructor(host, o) {
+        this.o = o; this.host = host;
+        this.wait = ms => new Promise(r => setTimeout(r, ms));
+        host.innerHTML =
+          '<div class="sh-top"><span class="namebox"></span><span class="fx"><i>fx</i><span class="bar"></span></span></div>' +
+          '<div class="sh-wrap"><div class="grid"></div><div class="fillbox"></div><div class="selbox"></div><span class="handle"></span>' +
+          '<span class="cursor"><span class="ring"></span>' +
+          '<svg class="arrow" width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#162033" stroke-width="1.8" stroke-linejoin="round"/></svg>' +
+          '<svg class="plusicon" width="22" height="22" viewBox="0 0 22 22"><path d="M11 2v18M2 11h18" stroke="#fff" stroke-width="5"/><path d="M11 2v18M2 11h18" stroke="#162033" stroke-width="2"/></svg>' +
+          '</span><span class="keycap"></span></div>' + (o.caption ? '<p class="caption"></p>' : '');
+        this.grid = host.querySelector('.grid'); this.wrap = host.querySelector('.sh-wrap');
+        this.nameEl = host.querySelector('.namebox'); this.barEl = host.querySelector('.bar');
+        this.selbox = host.querySelector('.selbox'); this.fillbox = host.querySelector('.fillbox'); this.handle = host.querySelector('.handle');
+        this.cur = host.querySelector('.cursor'); this.keyEl = host.querySelector('.keycap'); this.capEl = host.querySelector('.caption');
+        const w = o.widths || Array(o.cols).fill(1);
+        this.grid.style.gridTemplateColumns = '30px ' + w.map(x => 'minmax(0,' + x + 'fr)').join(' ');
+        this.cells = {}; this.ch = []; this.rh = [];
+        let html = '<div class="corner"></div>';
+        for (let c = 0; c < o.cols; c++) html += '<div class="ch" data-c="' + c + '">' + L[c] + '</div>';
+        for (let r = 1; r <= o.rows; r++) {
+          html += '<div class="rh" data-r="' + r + '">' + r + '</div>';
+          for (let c = 0; c < o.cols; c++) html += '<div class="cell" data-a="' + AD(c, r) + '"></div>';
+        }
+        this.grid.innerHTML = html;
+        this.grid.querySelectorAll('.cell').forEach(el => this.cells[el.dataset.a] = el);
+        this.grid.querySelectorAll('.ch').forEach(el => this.ch[+el.dataset.c] = el);
+        this.grid.querySelectorAll('.rh').forEach(el => this.rh[+el.dataset.r] = el);
+        this.reset();
+        window.addEventListener('resize', () => { if (this.sel) this.select(this.sel[0], this.sel[1], this.selName); });
+      }
+      reset() {
+        this.f = Object.assign({}, this.o.formulas || {});
+        Object.keys(this.cells).forEach(a => {
+          const el = this.cells[a]; el.className = 'cell'; this.set(a, (this.o.data || {})[a] ?? '');
+          if (a.slice(1) === '1' && this.o.headRow) el.classList.add('head');
+        });
+        this.clearSel(); this.cur.className = 'cursor'; this.key(''); this.say(''); this.fillbox.style.display = 'none';
+        this.nameEl.textContent = ''; this.barEl.textContent = '';
+      }
+      cell(a) { return this.cells[a]; }
+      get(a) { return this.cells[a].textContent; }
+      set(a, v) {
+        const el = this.cells[a]; el.textContent = v;
+        el.classList.toggle('n', isNum(v) || String(v).startsWith('#'));
+        el.classList.toggle('err', String(v).startsWith('#'));
+      }
+      rect(a, b) {
+        const w = this.wrap.getBoundingClientRect();
+        const el = v => typeof v === 'string' ? this.cells[v] : v;
+        const x = el(a).getBoundingClientRect();
+        const y = el(b || a).getBoundingClientRect();
+        return { l: Math.min(x.left, y.left) - w.left, t: Math.min(x.top, y.top) - w.top, r: Math.max(x.right, y.right) - w.left, b: Math.max(x.bottom, y.bottom) - w.top };
+      }
+      place(el, R) { el.style.left = R.l + 'px'; el.style.top = R.t + 'px'; el.style.width = (R.r - R.l) + 'px'; el.style.height = (R.b - R.t) + 'px'; el.style.display = 'block'; }
+      clearSel() {
+        this.sel = null; this.selbox.style.display = 'none'; this.handle.style.display = 'none';
+        Object.values(this.cells).forEach(el => el.classList.remove('in'));
+        this.ch.concat(this.rh).forEach(el => el && el.classList.remove('hl'));
+      }
+      select(a, b = a, name) {
+        this.clearSel(); this.sel = [a, b]; this.selName = name;
+        const bx = box(a, b);
+        if (bx.cells.length > 1) bx.cells.forEach(x => this.cells[x].classList.add('in'));
+        for (let c = bx.c1; c <= bx.c2; c++) this.ch[c].classList.add('hl');
+        for (let r = bx.r1; r <= bx.r2; r++) this.rh[r].classList.add('hl');
+        const R = this.rect(AD(bx.c1, bx.r1), AD(bx.c2, bx.r2));
+        this.place(this.selbox, { l: R.l - 1, t: R.t - 1, r: R.r, b: R.b });
+        if (this.o.handle) { this.handle.style.left = R.r + 'px'; this.handle.style.top = R.b + 'px'; this.handle.style.display = 'block'; }
+        this.nameEl.textContent = name || bx.name;
+        this.barEl.textContent = this.f[a] ?? this.get(a);
+        this.active = a; this.box = bx;
+      }
+      pulseName() { this.nameEl.classList.remove('pulse'); void this.nameEl.offsetWidth; this.nameEl.classList.add('pulse'); }
+      flash(a) { const el = this.cells[a]; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      say(t) { if (this.capEl) this.capEl.textContent = t; }
+      key(t) { this.keyEl.textContent = t; this.keyEl.classList.toggle('show', !!t); }
+      // курсор
+      async toXY(x, y, ms = 650) { this.cur.style.transform = 'translate(' + x + 'px,' + y + 'px)'; this.cur.classList.add('show'); await this.wait(ms); }
+      async to(a, where) {
+        const R = this.rect(a);
+        if (where === 'handle') return this.toXY(R.r, R.b);
+        return this.toXY((R.l + R.r) / 2, (R.t + R.b) / 2);
+      }
+      async toEl(el) { const w = this.wrap.getBoundingClientRect(), x = el.getBoundingClientRect(); return this.toXY(x.left - w.left + x.width / 2, x.top - w.top + x.height / 2); }
+      async click() { this.cur.classList.remove('press'); void this.cur.offsetWidth; this.cur.classList.add('press'); await this.wait(350); }
+      down(on) { this.cur.classList.toggle('down', on); }
+      async type(a, text, speed = 120, onStep) {
+        const el = this.cells[a]; el.classList.add('editing'); el.classList.remove('n');
+        for (let i = 0; i <= text.length; i++) {
+          const t = text.slice(0, i);
+          el.innerHTML = esc(t) + '<i class="caret"></i>'; this.barEl.textContent = t;
+          if (onStep) onStep(t);
+          await this.wait(i === 0 ? 300 : speed);
+        }
+      }
+      stopEdit(a) { this.cells[a].classList.remove('editing'); }
+      unmark() { Object.values(this.cells).forEach(el => el.classList.remove('ref1', 'ref2')); }
+    }
+
+    /* ---------- Анимации ---------- */
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function demo(host, opts, script) {
+      const s = new Sheet(host.querySelector('.sheet'), Object.assign({ caption: true }, opts));
+      const btn = host.querySelector('.replay');
+      let token = 0, visible = false, running = false;
+      async function loop() {
+        const my = ++token; running = true;
+        s.wait = ms => new Promise((res, rej) => setTimeout(() => (my === token && visible) ? res() : rej(STOP), ms));
+        try {
+          let n = 0;
+          while (true) {
+            s.reset(); await s.wait(400);
+            await script(s, n++);
+            await s.wait(3500);
+            if (reduceMotion) break;
+          }
+        } catch (e) { if (e !== STOP) console.error(e); }
+        if (my === token) running = false;
+      }
+      if (reduceMotion) { btn.textContent = '▶ Покажи'; s.say('Натисни „Покажи“, за да видиш как става.'); }
+      btn.addEventListener('click', () => { visible = true; loop(); });
+      new IntersectionObserver(es => es.forEach(e => {
+        visible = e.isIntersecting;
+        if (visible && !running && !reduceMotion) loop();
+      }), { threshold: 0.35 }).observe(host);
+    }
+
+    const EMPTY = { cols: 5, rows: 6 };
+
+    demo(document.querySelector('[data-demo="address"]'), EMPTY, async s => {
+      s.say('Колоната е буквата отгоре: B');
+      s.ch[1].classList.add('hl'); await s.wait(1300);
+      s.say('Редът е числото отляво: 3');
+      s.rh[3].classList.add('hl'); await s.wait(1300);
+      s.say('Където се срещат – това е клетка B3');
+      await s.to('B3'); await s.click(); s.select('B3'); await s.wait(900);
+      s.say('Адресът се вижда горе вляво'); s.pulseName(); await s.wait(1800);
+      s.say('Друга клетка – друг адрес: D5');
+      await s.to('D5'); await s.click(); s.select('D5'); s.pulseName(); await s.wait(1500);
+      s.say('Клик върху буквата C маркира цялата колона');
+      await s.toEl(s.ch[2]); await s.click(); s.select('C1', 'C6', 'C:C'); await s.wait(1600);
+      s.say('Клик върху числото 2 маркира целия ред');
+      await s.toEl(s.rh[2]); await s.click(); s.select('A2', 'E2', '2:2');
+    });
+
+    demo(document.querySelector('[data-demo="drag"]'), EMPTY, async s => {
+      s.say('1. Натисни първата клетка A1 и задръж');
+      await s.to('A1'); s.down(true); await s.click(); s.cur.classList.add('down'); s.select('A1'); await s.wait(700);
+      s.say('2. Дърпай до последната клетка B5');
+      for (const a of ['A2', 'A3', 'B4', 'B5']) { await s.to(a, null); s.select('A1', a); }
+      await s.wait(500);
+      s.say('3. Пусни. Маркиран е диапазонът A1:B5'); s.down(false); s.pulseName();
+    });
+
+    demo(document.querySelector('[data-demo="shift"]'), EMPTY, async s => {
+      s.say('1. Кликни първата клетка B2');
+      await s.to('B2'); await s.click(); s.select('B2'); await s.wait(700);
+      s.say('2. Задръж Shift'); s.key('Shift'); await s.wait(1000);
+      s.say('3. Кликни последната клетка D6');
+      await s.to('D6'); await s.click(); s.select('B2', 'D6'); s.key(''); s.pulseName(); await s.wait(400);
+      s.say('Готово: B2:D6');
+    });
+
+    const SHOP = {
+      cols: 4, rows: 5, widths: [1.6, 1, 1, 1], headRow: true,
+      data: { A1: 'Продукт', B1: 'Брой', C1: 'Цена', D1: 'Общо', A2: 'Тетрадка', B2: '3', C2: '2', A3: 'Химикалка', B3: '5', C3: '1', A4: 'Линия', B4: '2', C4: '3', A5: 'Гума', B5: '4', C5: '1' }
+    };
+
+    demo(document.querySelector('[data-demo="entry"]'), { cols: 3, rows: 5, widths: [1.5, 1, 1], headRow: true, data: { A1: 'Плод', B1: 'Брой' } }, async s => {
+      s.say('Кликни клетката и пиши');
+      await s.to('A2'); await s.click(); s.select('A2');
+      await s.type('A2', 'Ябълки'); s.key('Enter'); await s.wait(500);
+      s.stopEdit('A2'); s.set('A2', 'Ябълки'); s.select('A3'); s.key('');
+      s.say('Enter – записва и слиза надолу');
+      await s.type('A3', 'Круши'); s.key('Enter'); await s.wait(500);
+      s.stopEdit('A3'); s.set('A3', 'Круши'); s.select('A4'); s.key(''); await s.wait(1000);
+      s.say('Двоен клик – поправяш, без да триеш всичко');
+      await s.to('A2'); await s.click(); await s.click(); s.select('A2'); s.key('двоен клик');
+      await s.type('A2', 'Ябълки', 0); await s.wait(300);
+      await s.type('A2', 'Ябълки зелени', 110, null); s.key('Enter'); await s.wait(500);
+      s.stopEdit('A2'); s.set('A2', 'Ябълки зелени'); s.select('A3'); s.key(''); await s.wait(1000);
+      s.say('Delete – изтрива съдържанието');
+      await s.to('A3'); await s.click(); s.select('A3'); await s.wait(500);
+      s.key('Delete'); await s.wait(600); s.set('A3', ''); s.select('A3'); s.flash('A3'); await s.wait(800); s.key('');
+    });
+
+    demo(document.querySelector('[data-demo="formula"]'), SHOP, async s => {
+      s.say('1. Кликни клетката за резултата: D2');
+      await s.to('D2'); await s.click(); s.select('D2'); await s.wait(600);
+      s.say('2. Пиши = и адресите. Цветовете показват кои клетки ползваш');
+      await s.type('D2', '=B2*C2', 260, t => {
+        s.unmark();
+        if (t.length >= 3) s.cell('B2').classList.add('ref1');
+        if (t.length >= 6) s.cell('C2').classList.add('ref2');
+      });
+      s.key('Enter'); await s.wait(600);
+      s.unmark(); s.stopEdit('D2'); s.set('D2', '6'); s.f.D2 = '=B2*C2'; s.select('D3'); s.key('');
+      s.say('3. Enter: в клетката е резултатът 6'); s.flash('D2'); await s.wait(1400);
+      await s.to('D2'); await s.click(); s.select('D2');
+      s.say('Формулата се вижда горе, в реда fx'); await s.wait(1700);
+      s.say('Смени броя на 4 – резултатът се сменя сам');
+      await s.to('B2'); await s.click(); s.select('B2');
+      await s.type('B2', '4'); s.key('Enter'); await s.wait(500);
+      s.stopEdit('B2'); s.set('B2', '4'); s.select('B3'); s.key('');
+      await s.wait(300); s.set('D2', '8'); s.flash('D2');
+    });
+
+    demo(document.querySelector('[data-demo="fill"]'), Object.assign({}, SHOP, { handle: true, data: Object.assign({}, SHOP.data, { D2: '6' }), formulas: { D2: '=B2*C2' } }), async s => {
+      s.say('1. Кликни клетката с формулата D2');
+      await s.to('D2'); await s.click(); s.select('D2'); await s.wait(800);
+      s.say('2. Хвани синьото квадратче долу вдясно'); s.handle.classList.add('big');
+      await s.to('D2', 'handle'); s.cur.classList.add('plus'); await s.wait(900); s.handle.classList.remove('big');
+      s.say('3. Дърпай надолу до D5'); s.down(true);
+      for (const a of ['D3', 'D4', 'D5']) {
+        const R = s.rect('D2', a);
+        s.place(s.fillbox, { l: R.l, t: R.t, r: R.r - 1, b: R.b - 1 });
+        await s.to(a, 'handle');
+      }
+      s.say('4. Пусни'); s.down(false); s.fillbox.style.display = 'none'; s.cur.classList.remove('plus');
+      const vals = { D3: '5', D4: '6', D5: '4' };
+      for (const a of ['D3', 'D4', 'D5']) { s.set(a, vals[a]); s.f[a] = '=B' + a[1] + '*C' + a[1]; s.flash(a); await s.wait(250); }
+      s.select('D2', 'D5'); await s.wait(1200);
+      s.say('Кликни D4: формулата е =B4*C4. Адресите се смениха сами');
+      await s.to('D4'); await s.click(); s.select('D4');
+      s.cell('B4').classList.add('ref1'); s.cell('C4').classList.add('ref2');
+    });
+
+    const PTS = {
+      cols: 2, rows: 7, widths: [1.3, 1.4], headRow: true,
+      data: { A1: 'Тест', B1: 'Точки', A2: 'Тест 1', B2: '7', A3: 'Тест 2', B3: '9', A4: 'Тест 3', B4: '4', A5: 'Тест 4', B5: '10', A6: 'Тест 5', B6: '5', A7: 'Резултат' }
+    };
+    const FN = [['SUM', '35', 'Сбор: 7 + 9 + 4 + 10 + 5 = 35'], ['AVERAGE', '7', 'Средно: 35 ÷ 5 = 7'], ['MIN', '4', 'Най-малкото е 4'], ['MAX', '10', 'Най-голямото е 10']];
+    demo(document.querySelector('[data-demo="sum"]'), PTS, async (s, n) => {
+      const [fn, val, msg] = FN[n % 4];
+      s.say('1. Кликни B7 и пиши =' + fn + '(');
+      await s.to('B7'); await s.click(); s.select('B7');
+      await s.type('B7', '=' + fn + '(', 140);
+      s.say('2. Маркирай числата с мишката');
+      await s.to('B2'); s.down(true); await s.click();
+      for (const a of ['B3', 'B4', 'B5', 'B6']) {
+        await s.to(a); s.unmark(); box('B2', a).cells.forEach(x => s.cell(x).classList.add('ref1'));
+        s.cell('B7').innerHTML = esc('=' + fn + '(B2:' + a) + '<i class="caret"></i>'; s.barEl.textContent = '=' + fn + '(B2:' + a;
+      }
+      s.down(false); await s.wait(400);
+      s.say('3. Затвори скобата и натисни Enter');
+      await s.type('B7', '=' + fn + '(B2:B6)', 0); await s.wait(400); s.key('Enter'); await s.wait(600);
+      s.unmark(); s.stopEdit('B7'); s.set('B7', val); s.f.B7 = '=' + fn + '(B2:B6)'; s.select('B7'); s.key(''); s.flash('B7');
+      s.say(msg);
+    });
+
+    /* ---------- Упражнение: кликни клетка ---------- */
+    (function () {
+      const s = new Sheet(document.getElementById('clickSheet'), EMPTY);
+      const task = document.getElementById('clickTask'), fb = document.getElementById('clickFb'), sc = document.getElementById('clickScore');
+      const ROUNDS = 5; let target, done = 0, prev;
+      function next() {
+        do target = AD(Math.floor(Math.random() * 5), 1 + Math.floor(Math.random() * 6)); while (target === prev);
+        prev = target;
+        task.innerHTML = 'Кликни клетка <code>' + target + '</code>';
+      }
+      s.grid.addEventListener('click', e => {
+        const c = e.target.closest('.cell'); if (!c) return;
+        const a = c.dataset.a; s.reset(); s.select(a);
+        if (done >= ROUNDS) return;
+        if (a === target) {
+          c.classList.add('good'); done++; sc.textContent = done + ' / ' + ROUNDS;
+          if (done === ROUNDS) { fb.className = 'fb ok'; fb.textContent = '✓ Браво! Намери всичките 5 клетки. Кликни пак някоя, ако искаш още.'; task.textContent = 'Готово!'; setTimeout(() => { done = 0; sc.textContent = '0 / 5'; next(); }, 2500); return; }
+          fb.className = 'fb ok'; fb.textContent = '✓ Точно така – ' + a + '!';
+          setTimeout(next, 500);
+        } else {
+          c.classList.add('bad');
+          fb.className = 'fb no';
+          fb.textContent = '✗ Това е ' + a + '. Търси колона ' + target[0] + ' (буквата горе) и ред ' + target.slice(1) + ' (числото вляво).';
+        }
+      });
+      next();
+    })();
+
+    /* ---------- Упражнение: маркирай диапазон ---------- */
+    (function () {
+      const s = new Sheet(document.getElementById('rangeSheet'), EMPTY);
+      const task = document.getElementById('rangeTask'), fb = document.getElementById('rangeFb'), sc = document.getElementById('rangeScore');
+      const TARGETS = ['B2:C4', 'A1:A5', 'B3:E3', 'C2:E6'];
+      let i = 0, anchor = null, dragging = false;
+      function show() { task.innerHTML = 'Маркирай диапазона <code>' + TARGETS[i] + '</code>'; }
+      const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest && el.closest('#rangeSheet .cell'); };
+      s.grid.addEventListener('pointerdown', e => {
+        const c = e.target.closest('.cell'); if (!c) return;
+        e.preventDefault();
+        if (!(e.shiftKey && anchor)) anchor = c.dataset.a;
+        s.select(anchor, c.dataset.a); s.nameEl.textContent = box(anchor, c.dataset.a).name;
+        dragging = true; s.grid.setPointerCapture(e.pointerId);
+      });
+      s.grid.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const c = cellAt(e.clientX, e.clientY);
+        if (c) s.select(anchor, c.dataset.a);
+      });
+      const end = () => {
+        if (!dragging) return; dragging = false;
+        const got = s.box.name, want = TARGETS[i];
+        if (got === want) {
+          fb.className = 'fb ok'; fb.textContent = '✓ Браво! Това е ' + want + '.';
+          i++; sc.textContent = i + ' / ' + TARGETS.length;
+          if (i === TARGETS.length) { task.textContent = 'Готово! Маркира всички диапазони.'; setTimeout(() => { i = 0; sc.textContent = '0 / 4'; show(); fb.textContent = ''; s.clearSel(); }, 3500); }
+          else setTimeout(show, 600);
+        } else if (got.indexOf(':') < 0) {
+          fb.className = 'fb info'; fb.textContent = 'Маркира само ' + got + '. Задръж и дърпай до ' + want.split(':')[1] + '.';
+        } else {
+          fb.className = 'fb no'; fb.textContent = '✗ Маркира ' + got + '. Трябва ' + want + ': започни от ' + want.split(':')[0] + ' и стигни до ' + want.split(':')[1] + '.';
+        }
+      };
+      s.grid.addEventListener('pointerup', end);
+      s.grid.addEventListener('pointercancel', end);
+      show();
+    })();
+
+    /* ---------- Упражнение: въвеждане ---------- */
+    (function () {
+      const s = new Sheet(document.getElementById('editSheet'), { cols: 3, rows: 5, widths: [1.5, 1, 1], headRow: true, data: { A1: 'Продукт', B1: 'Брой', A2: 'Тетрадка', B2: '5', A3: 'Линия', B3: '2' } });
+      const fb = document.getElementById('editFb');
+      const items = document.querySelectorAll('#editTasks li');
+      const touched = new Set();
+      const checks = [
+        () => s.get('A4').trim().toLowerCase() === 'молив',
+        () => s.get('B4').trim() === '3',
+        () => s.get('B2').trim() === '6',
+        () => touched.has('B3') && s.get('B3').trim() === ''
+      ];
+      function check() {
+        let n = 0;
+        items.forEach((li, k) => { const ok = checks[k](); li.classList.toggle('done', ok); if (ok) n++; });
+        if (n === 4) { fb.className = 'fb ok'; fb.textContent = '✓ Всичко е готово!'; }
+        else if (s.get('B4').trim() && !isNum(s.get('B4'))) { fb.className = 'fb no'; fb.textContent = 'В B4 пиши само числото 3, без думи.'; }
+        else fb.textContent = '';
+      }
+      // Невидимо поле върху избраната клетка: пишеш направо в него (работи и на телефон).
+      const ed = document.createElement('input');
+      ed.className = 'ed'; ed.type = 'text'; ed.autocomplete = 'off'; ed.spellcheck = false;
+      ed.setAttribute('aria-label', 'Клетка');
+      s.wrap.appendChild(ed);
+      let editing = null;
+      function placeEd() {
+        const R = s.rect(s.active);
+        ed.style.left = R.l + 'px'; ed.style.top = R.t + 'px'; ed.style.width = (R.r - R.l) + 'px'; ed.style.height = (R.b - R.t) + 'px';
+        ed.style.fontSize = getComputedStyle(s.grid).fontSize;
+      }
+      function pick(a, focus = true) {
+        s.select(a); placeEd();
+        if (!editing) ed.value = '';
+        if (focus) ed.focus({ preventScroll: true });
+      }
+      function move(dc, dr) {
+        const p = pa(s.active);
+        pick(AD(Math.max(0, Math.min(2, p.c + dc)), Math.max(1, Math.min(5, p.r + dr))));
+      }
+      function start(val) {
+        editing = { a: s.active, old: s.get(s.active) };
+        ed.value = val; ed.classList.add('on'); s.barEl.textContent = val;
+        ed.focus({ preventScroll: true }); ed.setSelectionRange(val.length, val.length);
+      }
+      function finish(save) {
+        if (!editing) return;
+        const { a, old } = editing; editing = null;
+        const v = save ? ed.value : old;
+        ed.classList.remove('on'); ed.value = '';
+        s.set(a, v); if (save && v !== old) touched.add(a);
+        s.select(a); placeEd(); check();
+      }
+      ed.addEventListener('input', () => {
+        if (!editing) { const v = ed.value; editing = { a: s.active, old: s.get(s.active) }; ed.classList.add('on'); ed.value = v; }
+        s.barEl.textContent = ed.value;
+      });
+      ed.addEventListener('keydown', e => {
+        const k = e.key;
+        if (editing) {
+          if (k === 'Enter') { finish(true); move(0, 1); }
+          else if (k === 'Tab') { finish(true); move(1, 0); }
+          else if (k === 'Escape') finish(false);
+          else return;
+        } else {
+          if (k === 'ArrowDown' || k === 'Enter') move(0, 1); else if (k === 'ArrowUp') move(0, -1);
+          else if (k === 'ArrowLeft') move(-1, 0); else if (k === 'ArrowRight' || k === 'Tab') move(1, 0);
+          else if (k === 'F2') start(s.get(s.active));
+          else if (k === 'Delete' || k === 'Backspace') { s.set(s.active, ''); touched.add(s.active); s.select(s.active); check(); }
+          else return;
+        }
+        e.preventDefault();
+      });
+      ed.addEventListener('blur', () => finish(true));
+      ed.addEventListener('dblclick', () => { if (!editing) start(s.get(s.active)); });
+      s.grid.addEventListener('mousedown', e => e.preventDefault());
+      s.grid.addEventListener('click', e => {
+        const c = e.target.closest('.cell'); if (!c) return;
+        finish(true); pick(c.dataset.a);
+      });
+      s.grid.addEventListener('dblclick', e => {
+        const c = e.target.closest('.cell'); if (!c) return;
+        pick(c.dataset.a); start(s.get(c.dataset.a));
+      });
+      window.addEventListener('resize', () => placeEd());
+      s.select('A2'); placeEd();
+    })();
+
+    /* ---------- Упражнение: формула ---------- */
+    (function () {
+      const s = new Sheet(document.getElementById('fSheet'), SHOP);
+      s.select('D2');
+      const inp = document.getElementById('fInput'), fb = document.getElementById('fFb');
+      inp.addEventListener('input', () => s.barEl.textContent = inp.value);
+      function check() {
+        const raw = inp.value.trim(); const v = raw.toUpperCase().replace(/\s+/g, '').replace(/[×xX]/g, '*');
+        s.unmark(); s.set('D2', '');
+        if (!raw) { fb.className = 'fb info'; fb.textContent = 'Напиши формулата в полето.'; return; }
+        if (/[А-Яа-я]/.test(raw)) { fb.className = 'fb no'; fb.textContent = '✗ Има букви на кирилица. Адресите се пишат на латиница – смени езика на EN.'; return; }
+        if (v[0] !== '=') { fb.className = 'fb no'; fb.textContent = '✗ Формулата започва със =. Без него таблицата мисли, че е текст.'; s.set('D2', raw); return; }
+        if (v === '=B2*C2' || v === '=C2*B2') {
+          s.set('D2', '6'); s.f.D2 = '=B2*C2'; s.select('D2'); s.flash('D2');
+          s.cell('B2').classList.add('ref1'); s.cell('C2').classList.add('ref2');
+          fb.className = 'fb ok'; fb.textContent = '✓ Точно! 3 тетрадки × 2 = 6. Ако цената се смени, резултатът се сменя сам.'; return;
+        }
+        if (!/[A-Z]/.test(v)) { fb.className = 'fb no'; fb.textContent = '✗ Писал си числа. Пиши адресите на клетките – брой в B2, цена в C2.'; return; }
+        if (/\+/.test(v) && /B2/.test(v) && /C2/.test(v)) { fb.className = 'fb no'; fb.textContent = '✗ Клетките са правилни, но знакът не е. Всички тетрадки = брой × цена, значи *.'; return; }
+        fb.className = 'fb no'; fb.textContent = '✗ Почти. Кои клетки ти трябват? Броят е в B2, цената е в C2, а за умножение пишем *.';
+      }
+      document.getElementById('fGo').addEventListener('click', check);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    })();
+
+    /* ---------- Тестове с избор ---------- */
+    function quiz(host, qs) {
+      let i = 0, score = 0;
+      function show() {
+        if (i >= qs.length) {
+          host.innerHTML = '<div class="fb ok">Готово! ' + score + ' от ' + qs.length + ' верни от първия опит.</div><button class="replay next" type="button">↻ Отначало</button>';
+          host.querySelector('button').onclick = () => { i = 0; score = 0; show(); };
+          return;
+        }
+        const q = qs[i]; let first = true;
+        host.innerHTML = '<p class="qnum">Въпрос ' + (i + 1) + ' от ' + qs.length + '</p>' + (q.view || '') + '<p class="qtext">' + q.q + '</p><div class="opts"></div><div class="fb"></div>';
+        const opts = host.querySelector('.opts'), fb = host.querySelector('.fb');
+        q.o.forEach(([t, ok, why]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.innerHTML = t;
+          b.onclick = () => {
+            if (ok) {
+              b.classList.add('ok'); if (first) score++;
+              opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+              fb.className = 'fb ok'; fb.innerHTML = '✓ ' + (why || 'Точно така!');
+              const n = document.createElement('button'); n.type = 'button'; n.className = 'go next'; n.textContent = i + 1 < qs.length ? 'Следващ →' : 'Виж резултата';
+              n.onclick = () => { i++; show(); }; host.appendChild(n);
+            } else {
+              b.classList.add('no'); b.disabled = true; first = false;
+              fb.className = 'fb no'; fb.innerHTML = '✗ ' + why;
+            }
+          };
+          opts.appendChild(b);
+        });
+      }
+      show();
+    }
+    const view = (bar, cell, err) => '<div class="mini-view"><span class="mb"><i>fx</i>' + esc(bar) + '</span><span class="mc' + (err ? ' err' : '') + '">' + esc(cell) + '</span></div>';
+
+    quiz(document.getElementById('fillQuiz'), [
+      { q: 'В D2 е <code>=B2*C2</code>. Дърпаш надолу до D5. Каква формула ще има в D5?',
+        o: [['<code>=B2*C2</code>', false, 'Не. Формулата не се копира същата – адресите тръгват заедно с реда.'],
+            ['<code>=B5*C5</code>', true, 'На ред 5 адресите стават B5 и C5.'],
+            ['<code>=B6*C6</code>', false, 'Близо, но D5 е на ред 5, не на 6.']] },
+      { q: 'Кликнал си D2. Какво хващаш, за да дърпаш надолу?',
+        o: [['Ръба на клетката', false, 'Ако дърпаш за ръба, местиш клетката, а не копираш формулата.'],
+            ['Малкото синьо квадратче долу вдясно', true, 'Курсорът става +, значи си го хванал.'],
+            ['Буквата D горе', false, 'Така маркираш цялата колона.']] },
+      { q: 'В колона D има 30 реда. Как е най-бързо?',
+        o: [['Пиша формулата на всеки ред', false, 'Ще стане, но бавно и лесно се греши.'],
+            ['Пиша я веднъж в D2 и дърпам надолу', true, 'Една формула + дърпане = цял стълб.'],
+            ['Смятам на калкулатор и пиша числата', false, 'Тогава резултатите няма да се сменят, когато смениш данните.']] }
+    ]);
+
+    quiz(document.getElementById('fnQuiz'), [
+      { q: 'Колко точки са общо от петте теста?',
+        o: [['<code>=AVERAGE(B2:B6)</code>', false, 'AVERAGE дава средното, а ти трябва общо.'], ['<code>=SUM(B2:B6)</code>', true, 'SUM събира: резултатът е 35.'], ['<code>=MAX(B2:B6)</code>', false, 'MAX дава само най-голямото число.']] },
+      { q: 'Кой е най-слабият резултат?',
+        o: [['<code>=MIN(B2:B6)</code>', true, 'MIN дава най-малкото число: 4.'], ['<code>=MAX(B2:B6)</code>', false, 'MAX е най-голямото. Най-слабото е най-малкото.'], ['<code>=SUM(B2:B6)</code>', false, 'SUM събира всичко.']] },
+      { q: 'Какво ще покаже <code>=AVERAGE(B2:B6)</code>?',
+        o: [['35', false, '35 е сборът. Средното е сборът, разделен на броя: 35 ÷ 5.'], ['10', false, '10 е най-голямото число (MAX).'], ['7', true, '35 ÷ 5 = 7.']] },
+      { q: 'Какво ще покаже <code>=MAX(B2:B6)</code>?',
+        o: [['10', true, 'Най-голямото число в диапазона е 10.'], ['5', false, '5 е последното число, не най-голямото.'], ['9', false, 'Провери пак – има и по-голямо.']] },
+      { q: 'Коя формула е написана правилно?',
+        o: [['<code>=SUM(B2-B6)</code>', false, 'С тире формулата изважда B6 от B2. За диапазон пиши две точки.'], ['<code>SUM(B2:B6)</code>', false, 'Липсва = отпред.'], ['<code>=SUM(B2:B6)</code>', true, 'Има =, име, скоби и диапазон с две точки.']] }
+    ]);
+
+    const ERRS = [
+      ['=B2*C2 (липсва =)', 'B2*C2', false, 'Формулата се вижда като текст', 'Липсва = отпред. Таблицата мисли, че е текст.', 'Напиши = в началото: =B2*C2'],
+      ['=SUMM(B2:B6)', '#NAME?', true, '#NAME?', 'Грешно име на функция или адрес, написан на кирилица (В2 с българско В).', 'Провери името. Смени езика на EN и напиши адреса пак.'],
+      ['=B2*C2', '#VALUE!', true, '#VALUE!', 'В някоя клетка има текст вместо число, например „5 бр.“', 'В клетките с числа пиши само числото: 5.'],
+      ['=B2/C2', '#DIV/0!', true, '#DIV/0!', 'Делиш на 0 или на празна клетка.', 'Провери клетката, на която делиш.'],
+      ['=B2*C2', '#####', true, '#####', 'Числото е по-широко от колоната.', 'Направи колоната по-широка: двоен клик на линията между буквите горе.'],
+      ['=3*2', '6', false, 'Резултатът не се сменя', 'Формулата е с числа, а не с адреси.', 'Пиши адресите: =B2*C2'],
+      ['=SUM(B2:B5)', '25', false, 'Сборът е по-малък от очакваното', 'Диапазонът е къс и пропуска клетка.', 'Кликни формулата и провери докъде стига диапазонът.']
+    ];
+    document.getElementById('errCards').innerHTML = ERRS.map(([bar, cell, err, title, why, fix]) =>
+      '<div class="errc">' + view(bar.replace(' (липсва =)', ''), cell, err) + '<h4>' + esc(title) + '</h4><p>' + esc(why) + '</p><p class="fix">✓ ' + esc(fix) + '</p></div>').join('');
+
+    quiz(document.getElementById('errQuiz'), [
+      { view: view('B2+C2', 'B2+C2'), q: 'В клетката пише B2+C2, а не резултат. Защо?',
+        o: [['Клетката е тясна', false, 'Тясната клетка показва #####.'], ['Липсва = отпред', true, 'Без = формулата е просто текст.'], ['Сгрешено име на функция', false, 'Тук няма функция.']] },
+      { view: view('=SUM(В2:В6)', '#NAME?', true), q: 'Формулата изглежда правилно, но дава #NAME?. Защо?',
+        o: [['В е написано на кирилица', true, 'Българското В и латинското B изглеждат еднакво, но не са. Пиши адресите на EN.'], ['Липсват числа', false, 'Числата са в клетките – проблемът е в адреса.'], ['Трябва тире вместо две точки', false, 'Диапазонът се пише с две точки.']] },
+      { view: view('=B2*C2', '#VALUE!', true), q: 'В B2 пише „3 бр.“, а в D2 излиза #VALUE!. Как се поправя?',
+        o: [['Пишем формулата пак', false, 'Формулата е наред. Проблемът е в данните.'], ['В B2 пишем само 3', true, 'Формулата смята само с числа.'], ['Разширяваме колоната', false, 'Това помага при #####.']] },
+      { view: view('=SUM(B2:B5)', '25'), q: 'Числата са в B2:B6, а сборът е 25 вместо 35. Защо?',
+        o: [['SUM смята грешно', false, 'SUM смята точно това, което ѝ дадеш.'], ['Диапазонът пропуска B6', true, 'Трябва =SUM(B2:B6).'], ['Липсва =', false, '= има – виж диапазона.']] },
+      { view: view('=3*2', '6'), q: 'Смени броя в B2, но резултатът в D2 остана 6. Защо?',
+        o: [['Формулата е с числа, не с адреси', true, 'Пиши =B2*C2 и резултатът ще се сменя сам.'], ['Трябва да натиснеш F5', false, 'Таблицата смята сама. Проблемът е във формулата.'], ['Клетката е тясна', false, 'Тясната клетка показва #####.']] }
+    ]);
+  </script>
+</body>
+</html>
