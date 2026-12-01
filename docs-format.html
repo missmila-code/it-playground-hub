@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформи документа | IT Playground Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero.grade-nine {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.36), transparent 30%),
+        linear-gradient(135deg, #0b4f8a 0%, #1664d9 50%, #4f46e5 100%);
+    }
+    .panel { border: 1px solid var(--line); border-radius: 24px; padding: 22px; background: var(--panel); box-shadow: 0 14px 35px rgba(18, 32, 58, 0.08); }
+    .panel h2 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); margin: 0 0 8px; }
+    .panel > p { color: #5b6678; line-height: 1.55; }
+    .section { margin-top: 22px; }
+
+    .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .check { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fff; }
+    .check input { width: 20px; height: 20px; accent-color: #067647; flex: none; }
+    .check a { color: var(--blue-dark); font-weight: 800; text-decoration: none; line-height: 1.35; }
+    .check a:hover { text-decoration: underline; }
+    .check.bonus { background: #fff8e6; border-color: #f6d58a; }
+    .check.done a { color: #067647; text-decoration: line-through; }
+
+    .card { margin-top: 22px; scroll-margin-top: 90px; }
+    .card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; background: linear-gradient(135deg, var(--blue), #4f46e5); flex: none; }
+    .card.bonus .num { background: linear-gradient(135deg, var(--amber), #e07b00); }
+    .card-head h2 { margin: 0; }
+    .where { margin: 14px 0 0; border-radius: 14px; padding: 12px 14px; background: #eef2ff; color: #312e81; font-family: Consolas, "Courier New", monospace; font-weight: 700; line-height: 1.5; font-size: 0.95rem; }
+    .body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 18px; margin-top: 14px; align-items: start; }
+    .gif { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(18, 32, 58, 0.1); cursor: zoom-in; background: #f4f7fb; }
+    .gif-note { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .label { margin: 0 0 4px; color: var(--muted); font-size: 0.78rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+    .info ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.55; }
+    .info ol li { margin-bottom: 4px; }
+    .why { border-radius: 14px; padding: 12px 14px; background: #ecfdf3; color: #05603a; font-weight: 700; line-height: 1.5; margin: 0 0 12px; }
+    .trap { border-radius: 14px; padding: 12px 14px; background: #fde8ee; color: #8a1538; font-weight: 700; line-height: 1.5; margin: 0; }
+    .card.no-gif .body { grid-template-columns: 1fr; }
+
+    .lightbox { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; background: #fff; }
+
+    .remember { margin-top: 22px; border-radius: 24px; padding: 22px; color: #fff; background: linear-gradient(135deg, #0b4f8a, #4f46e5); }
+    .remember h2 { color: #fff; margin-top: 0; }
+    .remember p { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; line-height: 1.6; }
+
+    @media (max-width: 860px) {
+      .body { grid-template-columns: 1fr; }
+      .checklist { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">IT</span><span><strong>IT Playground Hub</strong><small>9. клас</small></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="main-nav" id="main-nav">
+      <a href="index.html">Начало</a>
+      <a href="grade-9.html">9. клас</a>
+      <a href="chart-menus.html">Менюто на графиката</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero grade-nine">
+      <p class="eyebrow">9. клас · Google Документи</p>
+      <h1>Оформи документа</h1>
+      <p>Как се прави всяко изискване за оформяне: къде е в менюто, как изглежда (кликни върху анимацията, за да я видиш голяма) и защо изобщо го правим.</p>
+    </section>
+
+    <section class="panel section">
+      <h2>Изискванията</h2>
+      <p>Кликни изискване, за да отидеш до обяснението. Отметни го, когато си готов. Отметките са само за теб и не се запазват.</p>
+      <div class="checklist" id="checklist"></div>
+    </section>
+
+    <div id="cards"></div>
+
+    <section class="remember">
+      <h2>Запомни</h2>
+      <p>Заглавието е стил, не голям удебелен шрифт.</p>
+      <p>Съдържанието и панелът вляво се правят сами от стиловете.</p>
+      <p>Нова страница – с разделител, не с много пъти Enter.</p>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Анимация в голям размер"><img alt=""></div>
+
+  <script src="script.js"></script>
+  <script>
+    const ITEMS = [
+      {
+        id: 'zaglavie', title: 'Заглавие на документа', gif: 'img/docs/01-zaglavie.gif',
+        where: 'Нормален текст ▾ (в лентата горе) → Заглавие · после бутона за подравняване → Центриране',
+        how: ['Кликни в реда със заглавието на документа.', 'В лентата горе отвори списъка, в който пише „Нормален текст“.', 'Избери „Заглавие“.', 'Отвори бутона за подравняване и избери „Центриране“.'],
+        why: 'Стилът „Заглавие“ казва, че това е името на целия документ. Центрирано, то се вижда веднага.',
+        trap: '„Заглавие“ (името на документа) и „Заглавие 1“ (раздел) са различни стилове.'
+      },
+      {
+        id: 'zaglavie1', title: 'Заглавия на разделите', gif: 'img/docs/02-zaglavie1.gif',
+        where: 'Нормален текст ▾ → Заглавие 1 (раздели) · Заглавие 2 (подраздели)',
+        how: ['Кликни в реда с името на раздела (например „Въведение“).', 'Нормален текст ▾ → Заглавие 1.', 'За подраздел (например името на пътешественик) избери Заглавие 2.', 'Отвори панела вляво – там се появява всяко заглавие.'],
+        why: 'Заглавията със стил се виждат в панела „Раздели на документа“ вляво. С един клик скачаш до всеки раздел. От тях се прави и съдържанието.',
+        trap: 'Ако само удебелиш и уголемиш текста, той изглежда като заглавие, но не е. Не се вижда нито вляво, нито в съдържанието.'
+      },
+      {
+        id: 'dvustranno', title: 'Двустранно подравняване', gif: 'img/docs/03-dvustranno.gif',
+        where: 'Форматиране → Подравняване и отстъп → Двустранно',
+        how: ['Маркирай текста на раздела (без заглавието).', 'Форматиране → Подравняване и отстъп.', 'Избери „Двустранно“.'],
+        why: 'Текстът стига равно и до левия, и до десния край. Страницата изглежда подредена, като в книга.',
+        trap: 'Не маркирай заглавията – те остават както са.'
+      },
+      {
+        id: 'otstap', title: 'Отстъп на първия ред', gif: 'img/docs/04-otstap.gif',
+        where: 'Форматиране → Подравняване и отстъп → Опции за отстъп → Специален отстъп: Първият ред → 1.25',
+        how: ['Маркирай текста на раздела.', 'Форматиране → Подравняване и отстъп → Опции за отстъп.', 'В „Специален отстъп“ избери „Първият ред“.', 'Напиши 1.25 и натисни „Прилагане“.'],
+        why: 'Отстъпът показва къде започва нов абзац. Окото веднага вижда отделните мисли.',
+        trap: 'Пиши с точка: 1.25. Със запетая (1,25) Docs казва, че това не е число.'
+      },
+      {
+        id: 'mezhduredie', title: 'Междуредие 1,15', gif: 'img/docs/05-mezhduredie.gif',
+        where: 'Форматиране → Разстояние между редовете и абзаците → 1,15',
+        how: ['Маркирай текста на раздела.', 'Форматиране → Разстояние между редовете и абзаците.', 'Избери 1,15.'],
+        why: 'Малко повече място между редовете прави дългия текст по-лесен за четене.',
+        trap: 'Междуредието е разстоянието между редовете, а не празни редове с Enter.'
+      },
+      {
+        id: 'spisak', title: 'Списък с точки', gif: 'img/docs/06-spisak.gif',
+        where: 'Бутонът „Списък с водещи символи“ в лентата горе',
+        how: ['Маркирай редовете с причините.', 'Натисни бутона „Списък с водещи символи“ в лентата горе.'],
+        why: 'Когато изброяваш няколко неща, списъкът ги показва ясно едно под друго.',
+        trap: 'Не слагай тирета и точки на ръка – тогава не е истински списък.'
+      },
+      {
+        id: 'sadarzhanie', title: 'Съдържание', gif: 'img/docs/07-sadarzhanie.gif',
+        where: 'Вмъкване → Елементи в страницата → Съдържание',
+        how: ['Кликни на празен ред веднага под заглавието на документа.', 'Вмъкване → Елементи в страницата → Съдържание.', 'Избери първия вид – с номера на страниците.', 'Ако после промениш заглавие, кликни в съдържанието и натисни бутона за актуализиране.'],
+        why: 'Съдържанието се прави само от заглавията със стил. Читателят вижда целия документ и кликва, за да отиде до раздел.',
+        trap: 'Ако някой раздел липсва в съдържанието, значи заглавието му няма стил.'
+      },
+      {
+        id: 'nova-stranica', title: 'Нова страница за всеки раздел', gif: 'img/docs/08-nova-stranica.gif',
+        where: 'Вмъкване → Разделяне → Разделител на страници (Ctrl+Enter)',
+        how: ['Изтрий празните редове преди заглавието на раздела.', 'Кликни точно преди първата буква на заглавието.', 'Вмъкване → Разделяне → Разделител на страници.'],
+        why: 'Разделът винаги започва на нова страница, дори ако после добавиш текст отгоре.',
+        trap: 'С много пъти Enter изглежда същото, но щом добавиш една дума, всичко отдолу се измества.'
+      },
+      {
+        id: 'grafika', title: 'Графика от таблица', gif: 'img/docs/09-grafika.gif',
+        where: 'Вмъкване → Диаграма → От Таблици',
+        how: ['Кликни на мястото, отбелязано за графиката, и изтрий текста в скобите.', 'Вмъкване → Диаграма → От Таблици.', 'Горе в търсенето напиши „Пътешествия“, избери файла и натисни „Вмъкване“.', 'Кликни върху графиката. Остави отметката „Връзка към електронната таблица“.', 'Натисни „Импортиране“.'],
+        why: 'Свързаната графика помни откъде идва. Ако промениш числата в таблицата, в документа натискаш „Актуализиране“ и тя се сменя.',
+        trap: 'Ако копираш графиката като картинка, тя няма да се обнови никога.'
+      },
+      {
+        id: 'nomera', title: 'Бонус: номера на страниците', gif: 'img/docs/10-nomera.gif', bonus: true,
+        where: 'Вмъкване → Елементи в страницата → Номера на страниците',
+        how: ['Вмъкване → Елементи в страницата → Номера на страниците.', 'От четирите картинки избери тази с номер долу вдясно.'],
+        why: 'С номера читателят казва „виж на страница 3“ и всеки намира мястото.',
+        trap: 'Номерата се пишат автоматично – не ги пиши на ръка.'
+      }
+    ];
+
+    const checklist = document.getElementById('checklist');
+    const cards = document.getElementById('cards');
+    let n = 0;
+    ITEMS.forEach(it => {
+      const num = it.bonus ? '★' : ++n;
+      const row = document.createElement('label');
+      row.className = 'check' + (it.bonus ? ' bonus' : '');
+      row.innerHTML = '<input type="checkbox"><a href="#' + it.id + '">' + num + '. ' + it.title + '</a>';
+      row.querySelector('input').addEventListener('change', e => row.classList.toggle('done', e.target.checked));
+      checklist.appendChild(row);
+
+      const c = document.createElement('section');
+      c.className = 'panel card' + (it.bonus ? ' bonus' : '') + (it.gif ? '' : ' no-gif');
+      c.id = it.id;
+      c.innerHTML =
+        '<div class="card-head"><span class="num">' + num + '</span><h2>' + it.title + '</h2></div>' +
+        '<p class="where">' + it.where + '</p>' +
+        '<div class="body">' +
+          (it.gif ? '<div><img class="gif" src="' + it.gif + '" alt="Анимация: ' + it.title + '" loading="lazy"><p class="gif-note">Кликни, за да я видиш голяма.</p></div>' : '') +
+          '<div class="info"><p class="label">Как се прави</p><ol>' + it.how.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+          '<p class="label">Защо</p><p class="why">' + it.why + '</p>' +
+          '<p class="label">Внимавай</p><p class="trap">' + it.trap + '</p></div>' +
+        '</div>';
+      cards.appendChild(c);
+    });
+
+    const lb = document.getElementById('lightbox');
+    cards.addEventListener('click', e => {
+      if (e.target.classList.contains('gif')) { lb.querySelector('img').src = e.target.src; lb.classList.add('open'); }
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  </script>
+</body>
+</html>
