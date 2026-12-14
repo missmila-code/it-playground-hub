@@ -67,6 +67,15 @@
     .mistake b { display: block; color: #8a1538; margin-bottom: 4px; }
     .mistake code { background: #fff; padding: 1px 5px; border-radius: 5px; }
 
+    .steps-list { margin: 12px 0; padding-left: 24px; line-height: 1.9; font-size: 1.05rem; }
+    .steps-list code { background: #fff1e6; color: #b54708; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .note-warn { border-radius: 14px; padding: 12px 14px; background: #fde8ee; color: #8a1538; font-weight: 700; line-height: 1.5; }
+    .note-ok { border-radius: 14px; padding: 12px 14px; background: #ecfdf3; color: #05603a; font-weight: 700; line-height: 1.5; margin-top: 12px; }
+    .note-ok code { background: #fff; padding: 1px 5px; border-radius: 5px; }
+    .house { margin-top: 12px; border-radius: 16px; padding: 14px; background: #1e1f26; display: grid; gap: 4px; }
+    .house button { text-align: left; border: 2px solid transparent; border-radius: 8px; padding: 6px 10px; background: transparent; color: #f8f8f2; font-family: Consolas, "Courier New", monospace; font-size: 1rem; cursor: pointer; white-space: pre; overflow-x: auto; }
+    .house button:hover { background: #2d2f3a; }
+    .house button.active { border-color: var(--amber); background: #3a3320; }
     .remember { margin-top: 22px; border-radius: 24px; padding: 22px; color: #fff; background: linear-gradient(135deg, #7a2e0e, #1664d9); }
     .remember h2 { color: #fff; margin-top: 0; }
     .remember p { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; line-height: 1.6; }
@@ -105,6 +114,28 @@
         <button type="button" class="close" data-part="close">&lt;/p&gt;</button>
       </div>
       <p class="anatomy-note" id="anatomyNote">Тагът е дума в ъглови скоби. Повечето тагове вървят по двойки: отварящ и затварящ.</p>
+    </section>
+
+    <section class="panel section" id="notepad">
+      <h2>Страница от нищо: Notepad</h2>
+      <p>Уеб страницата е обикновен текстов файл. Можеш да я направиш само с Notepad и браузър.</p>
+      <ol class="steps-list">
+        <li>Старт → напиши <b>Notepad</b> → отвори го.</li>
+        <li>Напиши: <code>&lt;h1&gt;Здравей!&lt;/h1&gt;</code></li>
+        <li><b>Файл → Запиши като</b>.</li>
+        <li>Тип на файла: <b>Всички файлове</b>.</li>
+        <li>Име: <b>moja.html</b> · място: <b>Работен плот</b> → Запиши.</li>
+        <li>Двоен клик на файла – отваря се в браузъра!</li>
+      </ol>
+      <p class="note-warn">Отваря се Notepad, а не браузърът? Името не завършва на <b>.html</b> – провери „Всички файлове“.</p>
+    </section>
+
+    <section class="panel section" id="skeleton">
+      <h2>Скелетът = къщата</h2>
+      <p>Всяка HTML страница има един и същ скелет. Кликни ред, за да видиш коя част от къщата е.</p>
+      <div class="house" id="house"></div>
+      <p class="anatomy-note" id="houseNote">Кликни ред от кода.</p>
+      <p class="note-ok">В CodePen скелетът е готов – там пишеш само това, което е в <code>&lt;body&gt;</code>.</p>
     </section>
 
     <section class="panel section">
@@ -177,6 +208,29 @@
       document.querySelectorAll('#anatomy button').forEach(x => x.classList.toggle('active', x === b));
       document.getElementById('anatomyNote').innerHTML = NOTES[b.dataset.part];
     }));
+
+    /* Скелетът = къщата */
+    const HOUSE = [
+      ['<!DOCTYPE html>', '<b>„Това е HTML“</b> – първият ред казва на браузъра какъв е файлът.'],
+      ['<html>', '<b>Основата на къщата</b> – държи всичко останало.'],
+      ['  <head>', '<b>Скритата инсталация</b> – информация за браузъра, която не се вижда на страницата.'],
+      ['    <title>Моята страница</title>', '<b>Табелката с адреса</b> – текстът, който се вижда в таба на браузъра.'],
+      ['  </head>', 'Тук скритата част свършва.'],
+      ['  <body>', '<b>Къщата, която се вижда</b> – всичко между <body> и </body> е на страницата.'],
+      ['    <h1>Здравей!</h1>', '<b>Мебелите</b> – заглавия, текст, картинки. Тук пишеш най-много.'],
+      ['  </body>', 'Тук видимата част свършва.'],
+      ['</html>', '<b>Всичко се затваря</b> – последният ред на файла.']
+    ];
+    const houseEl = document.getElementById('house');
+    HOUSE.forEach(([code, note]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = code;
+      b.addEventListener('click', () => {
+        houseEl.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('houseNote').innerHTML = note.replace('<body> и </body>', '&lt;body&gt; и &lt;/body&gt;');
+      });
+      houseEl.appendChild(b);
+    });
 
     /* Тагове */
     const IMG = 'https://it-playground-hub.vercel.app/img/html/krepost.svg';
