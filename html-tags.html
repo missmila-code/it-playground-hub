@@ -286,7 +286,7 @@
       const ok = order.every((k, i) => k === i);
       if (ok) { fb.textContent = 'Браво! Главно заглавие, после всеки раздел със своето заглавие и текст.'; fb.className = 'feedback ok'; }
       else if (order[0] !== 0) { fb.textContent = 'Страницата започва с главното заглавие <h1>.'; fb.className = 'feedback no'; }
-      else { fb.textContent = 'Всеки текст <p> е под заглавието на своя раздел <h2>.'; fb.className = 'feedback no'; }
+      else { fb.textContent = 'Разделите вървят по номерата: първо 1., после 2. Всеки текст <p> е под заглавието на своя раздел <h2>.'; fb.className = 'feedback no'; }
     });
     buildPieces();
   </script>
