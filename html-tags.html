@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML тагове | IT Playground Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero.grade-nine {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.36), transparent 30%),
+        linear-gradient(135deg, #7a2e0e 0%, #d9480f 45%, #1664d9 100%);
+    }
+    .panel { border: 1px solid var(--line); border-radius: 24px; padding: 22px; background: var(--panel); box-shadow: 0 14px 35px rgba(18, 32, 58, 0.08); }
+    .panel h2 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); margin: 0 0 8px; }
+    .panel > p { color: #5b6678; line-height: 1.55; }
+    .section { margin-top: 22px; }
+    code, .code { font-family: Consolas, "Courier New", monospace; }
+
+    /* Анатомия на тага */
+    .anatomy { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 18px 0 8px; font-family: Consolas, "Courier New", monospace; font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 700; }
+    .anatomy button { border: 3px solid transparent; border-radius: 12px; padding: 6px 10px; font: inherit; cursor: pointer; background: #f4f7fb; }
+    .anatomy .open { color: #b54708; } .anatomy .content { color: #162033; } .anatomy .close { color: #1664d9; }
+    .anatomy button.active { border-color: var(--amber); background: #fff8e6; }
+    .anatomy-note { text-align: center; min-height: 48px; line-height: 1.5; font-weight: 700; color: #344054; }
+
+    /* Docs → HTML */
+    .map { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .map th, .map td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
+    .map th { background: #eef2ff; }
+    .map td code { background: #fff1e6; color: #b54708; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+
+    /* Табове с тагове */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tab { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; background: #fff; font: inherit; font-weight: 800; cursor: pointer; color: var(--blue-dark); }
+    .tab code { font-weight: 800; }
+    .tab small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .tab[aria-selected="true"] { background: linear-gradient(135deg, #d9480f, var(--blue)); color: #fff; border-color: transparent; }
+    .tab[aria-selected="true"] small { color: #ffe8d6; }
+    .tagcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; margin-top: 16px; align-items: start; }
+    .label { margin: 0 0 4px; color: var(--muted); font-size: 0.78rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+    .value { margin: 0 0 14px; line-height: 1.55; }
+    .why { border-radius: 14px; padding: 12px 14px; background: #ecfdf3; color: #05603a; font-weight: 700; line-height: 1.5; margin: 0 0 12px; }
+    .trap { border-radius: 14px; padding: 12px 14px; background: #fde8ee; color: #8a1538; font-weight: 700; line-height: 1.5; margin: 0; }
+    .try { border-radius: 14px; padding: 12px 14px; background: #fff8e6; color: #7a4d00; font-weight: 700; line-height: 1.5; margin: 0 0 12px; }
+
+    /* Пробна площадка */
+    .play { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
+    .play-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #1e1f26; color: #cfd3dc; font-size: 0.85rem; font-weight: 700; }
+    .play-head button { border: 0; border-radius: 8px; padding: 5px 10px; background: #3a3d4a; color: #fff; font: inherit; font-size: 0.8rem; cursor: pointer; }
+    .play textarea { display: block; width: 100%; min-height: 150px; border: 0; padding: 12px; background: #1e1f26; color: #f8f8f2; font-family: Consolas, "Courier New", monospace; font-size: 0.95rem; line-height: 1.5; resize: vertical; }
+    .play-res { padding: 6px 12px; background: #f4f7fb; color: var(--muted); font-size: 0.8rem; font-weight: 800; border-top: 1px solid var(--line); }
+    .play iframe { display: block; width: 100%; height: 200px; border: 0; background: #fff; }
+
+    /* Сглоби страницата */
+    .pieces { display: grid; gap: 8px; margin-top: 12px; }
+    .piece { text-align: left; border: 1px dashed #b9c3d3; border-radius: 12px; padding: 10px 12px; background: #fff; font: inherit; font-family: Consolas, "Courier New", monospace; cursor: pointer; }
+    .piece:hover { border-color: var(--blue); background: #f4f8ff; }
+    .piece.used { opacity: 0.35; cursor: default; }
+    .built { min-height: 60px; border-radius: 12px; padding: 10px 12px; background: #1e1f26; color: #f8f8f2; font-family: Consolas, "Courier New", monospace; white-space: pre-wrap; line-height: 1.6; }
+    .build-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .feedback { min-height: 24px; margin-top: 10px; font-weight: 800; }
+    .feedback.ok { color: #067647; } .feedback.no { color: var(--rose); }
+
+    .mistakes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .mistake { border-radius: 16px; padding: 14px; background: #fde8ee; line-height: 1.5; }
+    .mistake b { display: block; color: #8a1538; margin-bottom: 4px; }
+    .mistake code { background: #fff; padding: 1px 5px; border-radius: 5px; }
+
+    .remember { margin-top: 22px; border-radius: 24px; padding: 22px; color: #fff; background: linear-gradient(135deg, #7a2e0e, #1664d9); }
+    .remember h2 { color: #fff; margin-top: 0; }
+    .remember p { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; line-height: 1.6; }
+
+    @media (max-width: 860px) {
+      .tagcard, .build-grid { grid-template-columns: 1fr; }
+      .mistakes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">IT</span><span><strong>IT Playground Hub</strong><small>9. клас</small></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="main-nav" id="main-nav">
+      <a href="index.html">Начало</a>
+      <a href="grade-9.html">9. клас</a>
+      <a href="docs-format.html">Оформи документа</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero grade-nine">
+      <p class="eyebrow">9. клас · HTML и уеб</p>
+      <h1>HTML тагове</h1>
+      <p>В Docs избираш стил от менюто. Браузърът няма меню – казваш му с <strong>тагове</strong> кое е заглавие, кое е текст и кое е картинка. Пробвай всеки таг тук, преди да го напишеш в CodePen.</p>
+    </section>
+
+    <section class="panel section">
+      <h2>Какво е таг?</h2>
+      <p>Кликни всяка част, за да видиш какво е.</p>
+      <div class="anatomy" id="anatomy">
+        <button type="button" class="open" data-part="open">&lt;p&gt;</button>
+        <button type="button" class="content" data-part="content">Здравей!</button>
+        <button type="button" class="close" data-part="close">&lt;/p&gt;</button>
+      </div>
+      <p class="anatomy-note" id="anatomyNote">Тагът е дума в ъглови скоби. Повечето тагове вървят по двойки: отварящ и затварящ.</p>
+    </section>
+
+    <section class="panel section">
+      <h2>От Docs към HTML</h2>
+      <p>Миналия час оформяхте документ със стилове. В HTML е същото, само че пишете тага сами.</p>
+      <table class="map">
+        <tr><th>В Google Документи</th><th>В HTML</th><th>Какво е</th></tr>
+        <tr><td>Заглавие</td><td><code>&lt;h1&gt;</code></td><td>главното заглавие на страницата – едно</td></tr>
+        <tr><td>Заглавие 1</td><td><code>&lt;h2&gt;</code></td><td>заглавие на раздел</td></tr>
+        <tr><td>Нормален текст</td><td><code>&lt;p&gt;</code></td><td>абзац текст</td></tr>
+        <tr><td>Списък с точки</td><td><code>&lt;ul&gt; &lt;li&gt;</code></td><td>списък и неговите редове</td></tr>
+        <tr><td>Изображение</td><td><code>&lt;img&gt;</code></td><td>картинка</td></tr>
+        <tr><td>Връзка</td><td><code>&lt;a&gt;</code></td><td>линк към друга страница</td></tr>
+      </table>
+    </section>
+
+    <section class="panel section" id="tags">
+      <h2>Таговете един по един</h2>
+      <p>Избери таг. Промени кода в черното поле – резултатът отдолу се сменя веднага.</p>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="tagcard" id="tagcard"></div>
+    </section>
+
+    <section class="panel section">
+      <h2>Сглоби страницата</h2>
+      <p>Кликни парчетата код в правилния ред: първо главното заглавие, после разделите – всеки със своето заглавие и текст.</p>
+      <div class="build-grid">
+        <div>
+          <p class="label">Парчета</p>
+          <div class="pieces" id="pieces"></div>
+        </div>
+        <div>
+          <p class="label">Твоят код</p>
+          <div class="built" id="built"></div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="button primary" type="button" id="checkBuild">Провери</button>
+            <button class="button secondary" type="button" id="resetBuild">Започни отначало</button>
+          </div>
+          <p class="feedback" id="buildFeedback"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section">
+      <h2>Чести грешки</h2>
+      <div class="mistakes">
+        <div class="mistake"><b>Незатворен таг</b><code>&lt;h1&gt;Екскурзия</code> без <code>&lt;/h1&gt;</code> – всичко отдолу става огромно заглавие.</div>
+        <div class="mistake"><b>Липсва наклонената черта</b><code>&lt;p&gt;Текст&lt;p&gt;</code> – второто е нов отварящ таг, не затварящ. Затварящият е <code>&lt;/p&gt;</code>.</div>
+        <div class="mistake"><b>Много &lt;h1&gt;</b>Главното заглавие е едно. Заглавията на разделите са <code>&lt;h2&gt;</code>.</div>
+      </div>
+    </section>
+
+    <section class="remember">
+      <h2>Запомни</h2>
+      <p>Тагът казва на браузъра какво е текстът.</p>
+      <p>Отварящ &lt;p&gt; + съдържание + затварящ &lt;/p&gt;.</p>
+      <p>&lt;h1&gt; е едно на страница. Разделите са &lt;h2&gt;.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    /* Анатомия */
+    const NOTES = {
+      open: '<b>Отварящ таг</b> – казва „тук започва абзац“. Буквата p идва от paragraph (абзац).',
+      content: '<b>Съдържание</b> – текстът, който се вижда на страницата.',
+      close: '<b>Затварящ таг</b> – същата дума с наклонена черта /. Казва „тук абзацът свършва“.'
+    };
+    document.querySelectorAll('#anatomy button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#anatomy button').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('anatomyNote').innerHTML = NOTES[b.dataset.part];
+    }));
+
+    /* Тагове */
+    const IMG = 'https://it-playground-hub.vercel.app/img/html/krepost.svg';
+    const TAGS = [
+      { id: 'h1', tab: '<h1>', lesson: 'Урок 1', name: 'Главно заглавие',
+        what: 'Най-важното заглавие на страницата. Браузърът го показва най-голямо.',
+        when: 'Веднъж, най-горе – името на страницата.',
+        code: '<h1>Екскурзия до Велико Търново</h1>\n<p>Предложение на 9. клас</p>',
+        try: 'Смени текста на заглавието. После изтрий </h1> – какво става с текста отдолу?',
+        trap: 'Само едно <h1> на страница. Ако го няма затварящия </h1>, всичко отдолу става заглавие.' },
+      { id: 'h2', tab: '<h2>', lesson: 'Урок 1', name: 'Заглавие на раздел',
+        what: 'По-малко заглавие – за всеки раздел на страницата.',
+        when: 'За всеки раздел: Цел, Бюджет, Програма…',
+        code: '<h1>Екскурзия до Велико Търново</h1>\n<h2>Цел</h2>\n<h2>Бюджет</h2>',
+        try: 'Добави още един раздел: <h2>Програма</h2>.',
+        trap: 'Има и <h3>, <h4>… за подраздели. Не избирай заглавие по размера, а по това колко е важно.' },
+      { id: 'p', tab: '<p>', lesson: 'Урок 1', name: 'Абзац',
+        what: 'Обикновен текст. Всеки абзац е в свой <p>.',
+        when: 'За текста под всяко заглавие.',
+        code: '<h2>Цел</h2>\n<p>Искаме да отидем на екскурзия, за да прекараме време заедно.</p>\n<p>Попитахме 20 ученици.</p>',
+        try: 'Напиши трети абзац. После изтрий </p><p> между първите два – какво става с текста?',
+        trap: 'Ако натиснеш Enter в кода, браузърът НЕ прави нов ред. Нов абзац = нов <p>.' },
+      { id: 'ul', tab: '<ul> <li>', lesson: 'Урок 2', name: 'Списък с точки',
+        what: '<ul> е целият списък. Всеки ред в него е <li> (list item).',
+        when: 'Когато изброяваш няколко неща.',
+        code: '<h2>Какво ще видим</h2>\n<ul>\n  <li>Царевец</li>\n  <li>Самоводската чаршия</li>\n  <li>Звук и светлина</li>\n</ul>',
+        try: 'Добави четвърти ред в списъка.',
+        trap: '<li> е винаги вътре в <ul>. Без <ul> точките изчезват.' },
+      { id: 'img', tab: '<img>', lesson: 'Урок 2', name: 'Картинка',
+        what: 'Показва изображение. Няма затварящ таг.',
+        when: 'Когато страницата има нужда от снимка или рисунка.',
+        code: '<h2>Крепостта</h2>\n<img src="' + IMG + '" alt="Рисунка на крепост" width="300">',
+        try: 'Смени width на 150. После изтрий една буква от src – какво се вижда?',
+        trap: 'src е адресът на картинката. alt е текстът, който се показва, ако картинката не се зареди.' },
+      { id: 'a', tab: '<a>', lesson: 'Урок 2', name: 'Връзка (линк)',
+        what: 'Текст, на който се кликва и води към друга страница.',
+        when: 'Когато пращаш читателя към друг сайт или към друга твоя страница.',
+        code: '<p>Повече за града: <a href="https://bg.wikipedia.org/wiki/Велико_Търново" target="_blank">Уикипедия</a></p>',
+        try: 'Смени текста „Уикипедия“ с „Прочети тук“.',
+        trap: 'href е адресът, а между <a> и </a> е текстът, който се вижда.' }
+    ];
+
+    const tabsEl = document.getElementById('tabs');
+    const card = document.getElementById('tagcard');
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const BASE = '<style>body{font-family:Arial,sans-serif;margin:12px;color:#162033}</style>';
+
+    function show(i) {
+      const t = TAGS[i];
+      tabsEl.querySelectorAll('.tab').forEach((b, j) => b.setAttribute('aria-selected', i === j ? 'true' : 'false'));
+      card.innerHTML =
+        '<div>' +
+          '<p class="label">' + t.lesson + '</p><h3 style="margin:0 0 10px">' + t.name + ' – <code>' + esc(t.tab) + '</code></h3>' +
+          '<p class="label">Какво е</p><p class="value">' + esc(t.what) + '</p>' +
+          '<p class="label">Кога</p><p class="why">' + esc(t.when) + '</p>' +
+          '<p class="label">Опитай</p><p class="try">' + esc(t.try) + '</p>' +
+          '<p class="label">Внимавай</p><p class="trap">' + esc(t.trap) + '</p>' +
+        '</div>' +
+        '<div class="play">' +
+          '<div class="play-head"><span>HTML</span><button type="button" id="resetCode">Върни примера</button></div>' +
+          '<textarea id="code" spellcheck="false" aria-label="HTML код"></textarea>' +
+          '<div class="play-res">Резултат</div>' +
+          '<iframe id="res" title="Резултат" sandbox=""></iframe>' +
+        '</div>';
+      const ta = card.querySelector('#code'), fr = card.querySelector('#res');
+      const render = () => { fr.srcdoc = BASE + ta.value; };
+      ta.value = t.code; render();
+      ta.addEventListener('input', render);
+      card.querySelector('#resetCode').addEventListener('click', () => { ta.value = t.code; render(); });
+    }
+    TAGS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
+      b.innerHTML = '<code>' + esc(t.tab) + '</code><small>' + t.lesson + '</small>';
+      b.addEventListener('click', () => show(i));
+      tabsEl.appendChild(b);
+    });
+    show(0);
+
+    /* Сглоби страницата */
+    const RIGHT = [
+      '<h1>Екскурзия до Велико Търново</h1>',
+      '<h2>Цел</h2>',
+      '<p>Искаме да видим старата столица.</p>',
+      '<h2>Бюджет</h2>',
+      '<p>Средно 68 € на човек.</p>'
+    ];
+    const piecesEl = document.getElementById('pieces'), builtEl = document.getElementById('built'), fb = document.getElementById('buildFeedback');
+    let order = [];
+    function buildPieces() {
+      piecesEl.innerHTML = ''; order = []; builtEl.textContent = ''; fb.textContent = ''; fb.className = 'feedback';
+      const shuffled = [3, 0, 4, 2, 1];
+      shuffled.forEach(k => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'piece'; b.textContent = RIGHT[k];
+        b.addEventListener('click', () => {
+          if (b.classList.contains('used')) return;
+          b.classList.add('used'); order.push(k);
+          builtEl.textContent = order.map(i => RIGHT[i]).join('\n');
+        });
+        piecesEl.appendChild(b);
+      });
+    }
+    document.getElementById('resetBuild').addEventListener('click', buildPieces);
+    document.getElementById('checkBuild').addEventListener('click', () => {
+      if (order.length < RIGHT.length) { fb.textContent = 'Използвай всички парчета.'; fb.className = 'feedback no'; return; }
+      const ok = order.every((k, i) => k === i);
+      if (ok) { fb.textContent = 'Браво! Главно заглавие, после всеки раздел със своето заглавие и текст.'; fb.className = 'feedback ok'; }
+      else if (order[0] !== 0) { fb.textContent = 'Страницата започва с главното заглавие <h1>.'; fb.className = 'feedback no'; }
+      else { fb.textContent = 'Всеки текст <p> е под заглавието на своя раздел <h2>.'; fb.className = 'feedback no'; }
+    });
+    buildPieces();
+  </script>
+</body>
+</html>
