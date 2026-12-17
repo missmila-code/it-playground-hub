@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Блоколандия | IT Playground Hub</title>
+<style>
+  :root { --gold:#ffd45a; --torch:#fff0a1; --ink:#2b180f; --edge:#1d120c; --ok:#237d2f; --bad:#b9342d; font-family:"Trebuchet MS", Verdana, sans-serif; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { background:#07101d; color:#fff8dd; overflow-x:hidden; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  button:focus-visible, a:focus-visible { outline:4px solid #7fd0ff; outline-offset:2px; }
+  h1, h2, h3, p { margin:0; }
+  [hidden] { display:none !important; }
+
+  .bg { position:fixed; inset:-2%; z-index:-3; background-size:cover; background-position:center; animation:drift 26s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform:scale(1.05) translateX(-.8%); } }
+  .vignette { position:fixed; inset:0; z-index:-2; pointer-events:none; background:radial-gradient(circle at 50% 46%, transparent 0 40%, rgba(0,0,0,.22) 68%, rgba(0,0,0,.55) 100%); }
+  #fx { position:fixed; inset:0; width:100%; height:100%; z-index:20; pointer-events:none; }
+  .flash { position:fixed; inset:0; z-index:19; pointer-events:none; opacity:0; background:radial-gradient(circle, transparent 35%, rgba(200,30,20,.6)); }
+  .flash.on { animation:flash .5s; }
+  @keyframes flash { 25% { opacity:1; } }
+
+  .btn { min-height:50px; padding:12px 22px; border:4px solid var(--edge); color:#fff; font-weight:900; font-size:1.1rem; text-shadow:2px 2px 0 rgba(0,0,0,.35); background:linear-gradient(#3f9f35, #1d6b28);
+    box-shadow:inset 0 -7px 0 rgba(0,0,0,.23), inset 0 2px 0 rgba(255,255,255,.24), 0 6px 0 var(--edge), 0 14px 20px rgba(0,0,0,.24); transition:filter .15s, transform .08s; }
+  .btn:hover:not(:disabled) { filter:brightness(1.14); }
+  .btn:active:not(:disabled) { transform:translateY(4px); }
+  .btn:disabled { background:linear-gradient(#5c6a73, #35424f); cursor:wait; }
+  .btn.gold { background:linear-gradient(#b87715, #8a5210); }
+  .stone-btn { display:inline-grid; place-items:center; min-width:48px; height:44px; padding:0 10px; border:4px solid #1b110b; color:#fff5bb; font-weight:900; text-decoration:none; text-shadow:2px 2px 0 #000;
+    background:linear-gradient(#8a5b32, #4b2f1d 48%, #2b1a12 49%, #1e130d); box-shadow:inset 0 3px 0 rgba(255,255,255,.22), 0 5px 0 #120b08; }
+
+  /* начало */
+  .start { min-height:100vh; display:grid; place-items:center; padding:24px; }
+  .start-card { width:min(560px, 94vw); padding:26px; border:5px solid #1b2a16; background:linear-gradient(rgba(26,68,27,.92), rgba(18,43,19,.92)); box-shadow:0 10px 0 #10180f, 0 22px 44px rgba(0,0,0,.5), inset 0 0 0 3px rgba(255,255,255,.12); display:grid; gap:16px; animation:drop .6s cubic-bezier(.2,1.4,.5,1); }
+  @keyframes drop { from { transform:translateY(-60px); opacity:0; } }
+  .kicker { color:var(--torch); font-weight:900; text-shadow:2px 2px 0 #3d2305; }
+  h1 { font-size:clamp(2.3rem, 7vw, 4.1rem); line-height:1; color:#fff; text-shadow:4px 4px 0 #173d1a, 8px 8px 0 rgba(0,0,0,.28), 0 0 28px rgba(255,245,164,.45); }
+  .start-card p { font-size:1.12rem; line-height:1.45; font-weight:700; }
+
+  /* игра */
+  .game { min-height:100vh; display:grid; grid-template-rows:auto 1fr auto; }
+  .hud { display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; padding:10px 16px; }
+  .hud-title { font-size:1.3rem; font-weight:900; text-shadow:3px 3px 0 #10220d, 0 0 14px rgba(0,0,0,.7); }
+  .worlds { display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
+  .tab { min-height:44px; padding:5px 12px; border:4px solid #1b110b; background:linear-gradient(#4a4f53, #1b2024); color:#fff8cf; font-weight:900; text-shadow:2px 2px 0 #000; box-shadow:inset 0 3px 0 rgba(255,255,255,.16), 0 5px 0 #120b08; }
+  .tab.done { background:linear-gradient(#3f9f35, #1d6b28); }
+  .tab[aria-current="true"] { background:linear-gradient(#b87715, #8a5210); border-color:var(--gold); }
+  .tab:disabled { opacity:.72; cursor:not-allowed; }
+
+  .middle { display:grid; place-items:center; padding:4px 16px 8px; min-height:0; }
+  .card { width:min(860px, 100%); padding:clamp(14px, 2.4vh, 24px) clamp(16px, 2.4vw, 30px); color:var(--ink); border:5px solid #673819; display:grid; gap:clamp(8px, 1.6vh, 14px);
+    background:radial-gradient(circle at 18% 16%, rgba(111,61,24,.16), transparent 26%), radial-gradient(circle at 84% 78%, rgba(111,61,24,.16), transparent 24%), rgba(255,226,168,.96);
+    box-shadow:0 8px 0 #3c200e, 0 20px 34px rgba(0,0,0,.42), inset 0 0 26px rgba(255,244,201,.6); animation:unroll .35s ease-out; }
+  @keyframes unroll { from { transform:scaleY(.4); opacity:0; } }
+  .card.shake, .hotbar .block.shake { animation:shake .35s; }
+  @keyframes shake { 20%, 60% { transform:translateX(-9px);} 40%, 80% { transform:translateX(9px);} }
+  .meta { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:#5b341e; font-weight:900; }
+  .card h2 { font-size:clamp(1.15rem, 3.2vh, 1.55rem); line-height:1.3; text-wrap:pretty; }
+  .card p { font-size:1.12rem; line-height:1.45; font-weight:700; }
+  .steps { margin:0; padding-left:30px; font-weight:700; line-height:1.4; font-size:1.05rem; }
+  .answers { display:grid; gap:clamp(7px, 1.4vh, 12px); }
+  .answer { display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:clamp(7px, 1.4vh, 12px) 12px; border:4px solid #8d552b; background:#fff0c6; color:var(--ink); font-weight:900; font-size:clamp(1rem, 2.6vh, 1.15rem); line-height:1.3; box-shadow:inset 0 -5px 0 rgba(120,68,28,.18), 0 4px 0 #673819; transition:transform .12s, background .12s; }
+  .answer i { flex:none; display:grid; place-items:center; width:36px; height:36px; font-style:normal; color:#fff; border:3px solid #203719; background:linear-gradient(#3f9f35, #1d6b28); box-shadow:inset 0 -4px 0 rgba(0,0,0,.2); }
+  .answer:hover:not(:disabled) { transform:translateX(8px); background:#fffbe8; border-color:#237d2f; }
+  .answer:disabled { cursor:default; }
+  .answer.right { background:#c9f0b8; border-color:var(--ok); }
+  .answer.wrong { background:#f3c9b4; border-color:var(--bad); }
+  .answer.wrong span { text-decoration:line-through; }
+  .answer.wrong i { background:var(--bad); border-color:#5a1511; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+  .plain { border:0; background:none; text-decoration:underline; font-weight:900; padding:10px 4px; }
+
+  .dig { position:relative; padding:0 12px 14px; display:flex; justify-content:center; }
+  .hotbar { --b:clamp(44px, 10.5vh, 78px); position:relative; display:flex; gap:clamp(9px, 3.4vw, 50px); padding-left:clamp(26px, 4vw, 50px); }
+  .block { position:relative; width:var(--b); height:var(--b); padding:0; border:3px solid rgba(0,0,0,.65); background-size:100% 100%; image-rendering:pixelated; box-shadow:0 6px 0 rgba(0,0,0,.45), 0 12px 18px rgba(0,0,0,.4); transition:filter .12s, transform .12s; }
+  .block:hover:not(:disabled) { filter:brightness(1.25); transform:translateY(-5px); }
+  .block.active { outline:4px solid var(--gold); box-shadow:0 0 26px 6px rgba(255,212,90,.75); }
+  .block b { position:absolute; right:3px; bottom:3px; min-width:24px; padding:1px 5px; background:rgba(12,16,26,.85); color:#fff; font-size:.95rem; }
+  .block svg { position:absolute; inset:0; width:100%; height:100%; opacity:0; }
+  .block.c1 svg { opacity:.5; } .block.c2 svg { opacity:1; }
+  .block.mined { background:rgba(0,0,0,.35) !important; border-style:dashed; border-color:rgba(255,255,255,.5); box-shadow:none; }
+  .gem { position:absolute; inset:24%; background:var(--ore); border:3px solid rgba(0,0,0,.55); box-shadow:inset 5px 5px 0 rgba(255,255,255,.55), inset -5px -5px 0 rgba(0,0,0,.2), 0 0 18px var(--ore); animation:bob 1.5s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform:translateY(4px) rotate(-5deg);} to { transform:translateY(-5px) rotate(5deg);} }
+  .miner { position:absolute; left:0; bottom:0; height:calc(var(--b) * 1.25); width:calc(var(--b) * .715); image-rendering:pixelated; z-index:3; pointer-events:none; transition:translate .4s ease-in-out; transform-origin:30% 100%; filter:drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+  .miner.hit { animation:hit .2s; }
+  @keyframes hit { 50% { transform:translateX(10px) rotate(13deg);} }
+
+  /* попъп */
+  .why { width:min(620px, 94vw); padding:0; border:6px solid #21140d; color:var(--ink); background:linear-gradient(#fff4c8, #ecc583); box-shadow:0 14px 0 #21140d, 0 0 70px rgba(255,212,90,.45); }
+  .why[open] { animation:pop .4s cubic-bezier(.2,1.5,.5,1); }
+  @keyframes pop { from { transform:scale(.4) rotate(-3deg); opacity:0; } }
+  .why::backdrop { background:rgba(0,0,0,.55); }
+  .why h2 { padding:14px 22px; color:#fff; font-size:1.8rem; text-shadow:3px 3px 0 rgba(0,0,0,.4); border-bottom:6px solid #21140d; background:linear-gradient(#3f9f35, #1d6b28); }
+  .why.no h2 { background:linear-gradient(#c9483b, #962620); }
+  .why-body { padding:18px 22px 24px; display:grid; gap:12px; }
+  .why-body p { font-size:1.2rem; line-height:1.45; font-weight:700; }
+  .why-body .mine { font-size:1.02rem; padding:9px 12px; border-left:7px solid var(--ok); background:rgba(255,255,255,.5); }
+  .why.no .mine { border-color:var(--bad); }
+  .why-body .btn { justify-self:center; min-width:190px; margin-top:4px; }
+
+  /* преход */
+  .loading { position:fixed; inset:0; z-index:15; display:grid; place-content:center; justify-items:center; gap:26px; padding:20px; text-align:center; background:rgba(5,13,24,.88); }
+  .loading h2 { font-size:clamp(1.7rem, 6vw, 3.2rem); text-shadow:4px 4px 0 #07101d, 0 0 26px rgba(255,240,161,.5); }
+  .hop { display:flex; gap:10px; }
+  .hop span { width:clamp(30px, 9vw, 50px); aspect-ratio:1; border:4px solid var(--edge); background:#49b63c; animation:hop .45s infinite alternate; }
+  .hop span:nth-child(2) { animation-delay:.08s; background:#7b4b27; } .hop span:nth-child(3) { animation-delay:.16s; background:#707989; } .hop span:nth-child(4) { animation-delay:.24s; background:#f0bd34; } .hop span:nth-child(5) { animation-delay:.32s; background:#3cc4dd; }
+  @keyframes hop { to { transform:translateY(-22px); } }
+
+  /* край */
+  .end { width:min(760px, 100%); padding:clamp(16px, 3vh, 28px); border:5px solid rgba(255,240,161,.72); background:rgba(4,12,24,.86); box-shadow:0 0 34px rgba(113,196,255,.3); display:grid; gap:14px; animation:drop .6s cubic-bezier(.2,1.4,.5,1); }
+  .end h2 { font-size:clamp(1.7rem, 5vw, 2.9rem); line-height:1.1; color:#fff5a4; animation:glow 1.15s ease-in-out infinite alternate; }
+  @keyframes glow { from { text-shadow:0 0 8px #ffd45a, 4px 4px 0 #07101d; } to { text-shadow:0 0 30px #5dff8c, 4px 4px 0 #07101d; } }
+  .end p { font-size:1.1rem; line-height:1.45; font-weight:700; }
+  .end .remember { padding:12px 16px; border:4px solid var(--gold); background:rgba(255,212,90,.14); }
+  table { border-collapse:collapse; width:100%; font-size:1.1rem; font-weight:900; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:2px solid rgba(255,240,161,.25); }
+  .cells { display:inline-flex; gap:5px; vertical-align:middle; }
+  .cell { display:inline-block; width:26px; height:26px; border:3px solid #0a0705; box-shadow:inset 3px 3px 0 rgba(255,255,255,.35), inset -3px -3px 0 rgba(0,0,0,.25); animation:pop .4s backwards; }
+  .cell.y { background:#45b83c; } .cell.n { background:#f08a2a; } .cell.d { background:#4fd8f2; }
+  .legend { display:flex; gap:8px 18px; flex-wrap:wrap; font-weight:700; }
+  .legend span { display:inline-flex; gap:7px; align-items:center; }
+
+  @media (max-width:860px) { .worlds { margin-left:0; width:100%; } .worlds .tab { flex:1; } }
+  @media (max-width:560px) { .tab { font-size:.82rem; padding:4px 5px; } th, td { font-size:.95rem; } .cell { width:19px; height:19px; } .cells { gap:2px; } }
+  @media (prefers-reduced-motion:reduce) { *, *::backdrop { animation-duration:.01s !important; animation-iteration-count:1 !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div><div class="vignette"></div><div class="flash" id="flash"></div>
+
+<section class="start" id="start" hidden>
+  <div class="start-card">
+    <p class="kicker">Експедиция с AI</p>
+    <h1>Блоколандия</h1>
+    <p>Разбий блоковете в четири свята и открий как AI може да ти помага да учиш.</p>
+    <button class="btn" id="startBtn">Старт</button>
+  </div>
+</section>
+
+<section class="game" id="game" hidden>
+  <header class="hud">
+    <a class="stone-btn" href="grade-5.html" aria-label="Назад към 5. клас">←</a>
+    <button class="stone-btn" id="sound" aria-label="Звук" aria-pressed="false">🔇</button>
+    <div class="hud-title">Блоколандия</div>
+    <nav class="worlds" id="worlds" aria-label="Светове"></nav>
+  </header>
+  <main class="middle" id="middle"></main>
+  <div class="dig" id="dig"><div class="hotbar" id="hotbar"></div></div>
+</section>
+
+<div class="loading" id="loading" hidden><div class="hop"><span></span><span></span><span></span><span></span><span></span></div><h2 id="loadingTitle"></h2></div>
+
+<dialog class="why" id="why" aria-labelledby="whyTitle">
+  <h2 id="whyTitle"></h2>
+  <div class="why-body"><p class="mine" id="whyMine"></p><p id="whyText"></p><button class="btn" id="whyOk">ОК</button></div>
+</dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- Въпросите. Верният отговор е винаги първи; играта ги разбърква. Всеки отговор е [текст, защо]. -->
+<script type="application/json" id="data">
+[
+ {"icon":"⛏️","name":"Мината","goal":"Какво липсва в промпта?","intro":"Промптите тук не са довършени. Открий какво липсва, за да те разбере AI.","q":[
+  {"t":"„Обясни ми дробите.“ Какво да добавиш, за да те разбере AI по-добре?","a":[
+   ["„Аз съм в 5. клас.“","AI не знае на колко години си. Ако не му кажеш, може да ти отговори като на студент."],
+   ["„Обясни ги бързо и накратко.“","Кратко не значи разбираемо. AI пак не знае за кого обяснява."],
+   ["„Ти си най-умният AI на света.“","Комплиментът не помага. AI пак не знае за кого обяснява."]]},
+  {"t":"„Аз съм в 5. клас. Направи ми тест по английски.“ Какво липсва?","a":[
+   ["Върху какво да е тестът","Без тема или текст AI сам избира какво да те пита. Може да е нещо, което не сте учили."],
+   ["Кога е истинският тест в училище","Датата не казва на AI какво да те пита."],
+   ["Името на учителката","Името не помага на AI да направи теста. Освен това е чужда лична информация."]]},
+  {"t":"„Направи ми тест върху този текст.“ Искаш да учиш от грешките си. Какво да добавиш?","a":[
+   ["„Ако сгреша, обясни ми защо.“","„Грешно“ не те учи на нищо. Учиш, когато разбереш защо."],
+   ["„Нека е лесен, за да нямам грешки.“","Ако всичко е лесно, няма да откриеш какво още не знаеш."],
+   ["„Покажи ми верните отговори веднага.“","Ако видиш отговорите, само четеш. Не проверяваш какво знаеш."]]},
+  {"t":"„Задай ми 10 въпроса за Древен Египет.“ AI изписва наведнъж и въпросите, и отговорите. Какво е трябвало да напишеш?","a":[
+   ["„Задавай ги един по един и чакай отговора ми.“","Ако виждаш отговора, не проверяваш какво знаеш. Само четеш."],
+   ["„Напиши отговорите най-отдолу.“","Отговорите пак са пред теб и лесно ще надникнеш."],
+   ["„Задай ми 20 въпроса.“","Повече въпроси не помагат. Отговорите пак ще са до тях."]]},
+  {"t":"„Аз съм в 5. клас. Обясни ми с прости думи какво е сървър.“ Пак ти е трудно да си го представиш. Какво да добавиш?","a":[
+   ["„Дай ми пример от ежедневието.“","Примерът свързва новото с нещо, което вече познаваш."],
+   ["„Добави повече подробности и термини.“","С повече термини ще стане още по-трудно."],
+   ["„Напиши го по-дълго.“","По-дългото обяснение не е непременно по-ясно."]]},
+  {"t":"Кой промпт ще ти помогне най-много да се подготвиш за тест?","a":[
+   ["„Аз съм в 5. клас. Ето урока за растенията. Питай ме един по един и обяснявай грешките ми.“","В него има за кого е, материал, как да те пита и какво да прави, ако сгрешиш. И мислиш ти, а не AI."],
+   ["„Аз съм в 5. клас. Ето урока за растенията. Направи тест с 10 въпроса и напиши верните отговори до тях.“","Отговорите са до въпросите. Няма как да провериш какво знаеш."],
+   ["„Аз съм в 5. клас и утре имам тест. Кажи ми всичко за растенията.“","AI не знае какво сте учили, а ти само ще четеш."]]}]},
+ {"icon":"🎒","name":"Раницата","goal":"Какво да дам на AI?","intro":"Избери какво да сложиш в раницата за AI. Правилото: казвам какво ми трябва, не как да ме намерят.","q":[
+  {"t":"Искаш тест върху разказ по английски. Какво да дадеш на AI?","a":[
+   ["Текста на разказа или линк към него","С текста AI те пита за това, което наистина си чел/а. Ако дадеш линк, провери дали го е отворил."],
+   ["Заглавието и името на автора","Само по заглавие AI може да обърка разказа или да си измисли случки."],
+   ["Снимка на корицата","По корицата AI не знае какво се случва в разказа."]]},
+  {"t":"Искаш обяснение по математика. Кое е полезно за AI?","a":[
+   ["Презентацията от часа","С презентацията AI може да ти обясни темата така, както сте я учили."],
+   ["Оценките ми по математика от този срок","Оценките са лични и не показват какво точно не разбираш."],
+   ["Паролата ми за Classroom","Парола не се дава на никого, нито на AI."]]},
+  {"t":"Кое може да кажеш на AI, за да ти обясни дробите по-добре?","a":[
+   ["Че не разбирам общия знаменател","Когато AI знае какво точно те затруднява, обяснява точно него."],
+   ["Трите си имена и училището, в което уча","Те показват кой си, но не помагат за дробите."],
+   ["Телефона на мама","Чужд телефон не се дава. Освен това не помага за задачата."]]},
+  {"t":"AI пита: „В кой град и на коя улица живееш?“ Ти учиш за дробите. Какво правиш?","a":[
+   ["Не му казвам. Не е нужно за задачата.","Винаги питай: „Нужно ли е това за задачата?“ Ако не е, не го давай."],
+   ["Казвам само града и улицата, но без номера.","И това показва къде живееш, а за дробите не е нужно."],
+   ["Казвам адреса на приятел.","Чуждите данни също не се дават."]]},
+  {"t":"Написал/а си текст и искаш съвет. Какво да дадеш на AI?","a":[
+   ["Моя текст и какво да провери","Когато AI вижда твоята работа, може да помогне точно на теб."],
+   ["Само темата, за да напише текста вместо мен","Тогава текстът ще е на AI, а не твой. Ти няма да научиш нищо."],
+   ["Текста на съученик, за да ги сравни","Чужда работа не се дава без разрешение."]]},
+  {"t":"Искаш да качиш снимка на тетрадката си. На нея се виждат задачата, името и телефонът ти. Какво правиш?","a":[
+   ["Снимам само задачата, без името и телефона.","Даваш това, което е нужно за задачата, и нищо повече."],
+   ["Качвам я и пиша на AI да не гледа името.","Щом снимката е качена, данните вече са дадени."],
+   ["Качвам я. AI няма да забележи.","AI може да прочете всичко, което се вижда на снимката."]]}]},
+ {"icon":"🔨","name":"Работилницата","goal":"Какво да поискам, за да уча?","intro":"С един и същ AI можеш да научиш много или нищо. Избери молбата, след която ти мислиш.","q":[
+  {"t":"Утре имаш тест и искаш да провериш какво знаеш. Какво искаш от AI?","a":[
+   ["„Задавай ми въпроси един по един.“","Когато отговаряш сам/а, веднага виждаш какво знаеш и какво не."],
+   ["„Напиши ми кратък текст по темата.“","Четенето не показва какво си запомнил/а."],
+   ["„Кажи ми дали съм готов/а.“","AI не може да знае това, преди да те изпита."]]},
+  {"t":"Не разбираш новата тема по математика. Какво искаш?","a":[
+   ["„Обясни ми я стъпка по стъпка с решен пример.“","Първо разбираш, после упражняваш."],
+   ["„Реши ми домашното, за да видя как става.“","Ще имаш готово домашно, но на теста ще си сам/а."],
+   ["„Дай ми 50 задачи за упражнение.“","Упражнението помага, но първо трябва да разбереш темата."]]},
+  {"t":"Решаваш задача и си стигнал/а до средата. Не знаеш как да продължиш. Какво искаш?","a":[
+   ["„Подскажи ми следващата стъпка.“","С подсказка пак ти решаваш задачата."],
+   ["„Реши я до края и ми обясни всяка стъпка.“","Така AI довършва задачата вместо теб, а ти вече беше стигнал/а до средата."],
+   ["„Кажи ми отговора, а аз ще напиша решението.“","С готов отговор не разбираш как се стига до него."]]},
+  {"t":"Написал/а си съчинение. Как AI да ти помогне честно?","a":[
+   ["„Кои две места не са ясни и защо?“","Така думите остават твои. AI само показва къде да погледнеш."],
+   ["„Пренапиши го по-хубаво, но със същите случки.“","Случките са твои, но думите вече са на AI."],
+   ["„Поправи всичко и ми го върни готово.“","Няма да разбереш какво си сбъркал/а."]]},
+  {"t":"Искаш да запомниш 10 нови думи по английски. Кое ще ти помогне най-много?","a":[
+   ["„Изпитвай ме дума по дума и повтори сгрешените.“","Помним по-добре, когато се опитваме да си спомним, а не само когато четем."],
+   ["„Преведи ги и напиши как се произнасят.“","Полезно е за начало, но само с четене думите бързо се забравят."],
+   ["„Напиши разказ с тях, за да го предам.“","Разказът ще е на AI, а ти няма да запомниш думите."]]},
+  {"t":"Кой е най-добрият ред за учене?","list":["„Дай ми 3 задачи една по една.“","„Обясни ми темата с пример.“","„Обясни ми къде сгреших.“"],"a":[
+   ["2 → 1 → 3","Разбирам → опитвам → поправям."],
+   ["1 → 3 → 2","Трудно е да решаваш, преди да си разбрал/а темата."],
+   ["3 → 1 → 2","В началото още няма грешки, които AI да ти обясни."]]}]},
+ {"icon":"👾","name":"Пещерата","goal":"AI отговори. А сега?","intro":"В пещерата отговорите на AI са трудни или грешни. Реши какво правиш след тях.","q":[
+  {"t":"AI ти обясни, но има много трудни думи. Какво правиш?","a":[
+   ["Пиша: „Обясни го по-просто.“","Можеш да питаш пак колкото пъти искаш. Не предавай нещо, което не разбираш."],
+   ["Преписвам го и уча трудните думи наизуст.","Наизустеното бързо се забравя, ако не го разбираш."],
+   ["Питам друг AI и взимам по-дългия отговор.","По-дългият отговор не е непременно по-ясен."]]},
+  {"t":"AI каза: „1/2 + 1/3 = 2/5“. В час учихте, че първо се намира общ знаменател. Какво правиш?","a":[
+   ["Проверявам с правилото и искам стъпките.","AI може да греши. Верният отговор е 3/6 + 2/6 = 5/6."],
+   ["Приемам го. AI смята по-добре от мен.","AI може да сгреши и в лесна задача. Сравни отговора с правилото от час."],
+   ["Питам „Сигурен ли си?“ и приемам каквото каже.","AI може да повтори грешката си. Провери с правилото от час."]]},
+  {"t":"Даде линк към разказ. AI те пита за герой, който го няма в разказа. Какво най-вероятно е станало?","a":[
+   ["AI не е отворил линка и си измисля.","AI невинаги може да отвори линк. Попитай го: „Разкажи ми в 2 изречения какво пише в текста.“ Ако не го познава, копирай текста в разговора."],
+   ["AI знае тайно продължение на разказа.","AI не знае тайни. Когато му липсва информация, може да си измисли."],
+   ["Разказът в линка се е променил.","Възможно е, но е рядко. Има по-честа причина."]]},
+  {"t":"Сгреши на въпрос и AI написа само: „Грешно. Следващ въпрос.“ Какво пишеш?","a":[
+   ["„Защо е грешно и кой е верният отговор?“","От грешката се учиш само ако я разбереш."],
+   ["„Добре, дай ми следващия въпрос.“","Продължаваш, без да си разбрал/а грешката. Може да я повториш."],
+   ["„Дай ми по-лесен тест.“","По-лесният тест няма да ти обясни тази грешка."]]},
+  {"t":"AI казва нещо, което е различно от учебника. Какво правиш?","a":[
+   ["Проверявам в друг източник и питам учителя.","AI помага, но проверката е твоя работа."],
+   ["Вярвам на AI, защото знае повече от учебника.","AI знае много, но може да греши и да звучи напълно сигурен."],
+   ["Пиша и двете, за да съм сигурен/на.","Така едното може да е грешно, а ти няма да знаеш кое."]]},
+  {"t":"AI ти обясни темата и мислиш, че я разбра. Как ще провериш?","a":[
+   ["Обяснявам я със свои думи и питам какво пропускам.","Ако можеш да го обясниш сам/а, значи го разбираш."],
+   ["Прочитам обяснението още веднъж, но по-бавно.","Докато четеш, всичко изглежда познато. Това не значи, че го знаеш."],
+   ["Питам AI дали съм я разбрал/а.","AI не знае какво разбираш, докато не му покажеш."]]}]}
+]
+</script>
+
+<script>
+const WORLDS = JSON.parse(document.getElementById("data").textContent);
+const LOOK = [
+  { img:"craft", filter:"brightness(.8) saturate(.85)", stone:["#7b8291","#6b7280","#8c93a1","#5d6471"], ore:"#ffc93c" },
+  { img:"day", filter:"none", stone:["#8a5f3c","#7a5233","#9a6d47","#6b472b"], ore:"#6fdc4a" },
+  { img:"craft", filter:"sepia(.45) saturate(1.5) hue-rotate(-12deg)", stone:["#b98450","#a8743f","#946336","#c99560"], ore:"#f0503a" },
+  { img:"night", filter:"hue-rotate(28deg) saturate(1.2)", stone:["#433a5e","#382f50","#50456e","#2d2642"], ore:"#4fd8f2" }
+];
+const DIAMOND = "#a8f6ff", WAIT = 3, KEY = "blokolandia-v2";
+const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const fresh = () => ({ started:false, world:0, tries:WORLDS.map(w => w.q.map(() => 0)), solved:WORLDS.map(w => w.q.map(() => false)) });
+let state = load(), active = null, order = [], busy = false;
+["day","craft","night"].forEach(n => { new Image().src = `img/blokolandia/${n}.jpg`; });
+
+function load() { try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && s.solved && s.solved.length === WORLDS.length) return s; } catch (e) {} return fresh(); }
+function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+const coreDone = w => state.solved[w].slice(0, 5).every(Boolean);
+const unlocked = w => w === 0 || coreDone(w - 1);
+const allDone = () => WORLDS.every((_, w) => coreDone(w));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function again(node, cls) { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
+function backdrop(img, filter) { $("bg").style.backgroundImage = `url(img/blokolandia/${img}.jpg)`; $("bg").style.filter = filter; }
+
+/* Звук: изключен, докато детето не го пусне. */
+let audio = null, soundOn = false;
+function tone(freq, at, len, type = "square", vol = .05) {
+  if (!soundOn) return; const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const SFX = { hit:() => tone(140, 0, .08), win:() => [523, 659, 784].forEach((f, i) => tone(f, i * .09, .2)), lose:() => [220, 160].forEach((f, i) => tone(f, i * .14, .22, "sawtooth")), end:() => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, .3)) };
+$("sound").onclick = () => { soundOn = !soundOn; if (soundOn) { audio = audio || new AudioContext(); audio.resume(); SFX.win(); } $("sound").textContent = soundOn ? "🔊" : "🔇"; $("sound").setAttribute("aria-pressed", soundOn); };
+
+/* Частици: парчета от блокове, искри, фойерверки. */
+const cv = $("fx"), cx = cv.getContext("2d"); let bits = [], running = false, last = 0;
+function size() { cv.width = innerWidth; cv.height = innerHeight; }
+size(); addEventListener("resize", () => { size(); moveMiner(); });
+function run() { if (!running) { running = true; requestAnimationFrame(tick); } }
+function burst(x, y, colors, n, power = 7, up = 4) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = Math.random() * power + 1; bits.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - up, s:4 + Math.random() * 9, c:colors[i % colors.length], life:1, d:.012 + Math.random() * .014, g:.28 }); }
+  bits = bits.slice(-260); run();
+}
+function word(x, y, text) { if (calm) return; bits.push({ x, y, vx:0, vy:-1.6, text, c:"#ffd45a", life:1, d:.013, g:0 }); run(); }
+function tick(now) {
+  const k = Math.min(120, last ? (now - last) / 16.7 : 1); last = now;
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(b => b.life > 0 && b.y < cv.height + 30);
+  for (const b of bits) {
+    b.x += b.vx * k; b.y += b.vy * k; b.vy += b.g * k; b.life -= b.d * k; cx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.6)); cx.fillStyle = b.c;
+    if (b.text) { cx.font = "900 34px 'Trebuchet MS', sans-serif"; cx.textAlign = "center"; cx.lineWidth = 7; cx.strokeStyle = "#1d120c"; cx.strokeText(b.text, b.x, b.y); cx.fillText(b.text, b.x, b.y); }
+    else cx.fillRect(b.x, b.y, b.s, b.s);
+  }
+  cx.globalAlpha = 1;
+  if (bits.length) requestAnimationFrame(tick); else { running = false; last = 0; }
+}
+function fireworks() { for (let i = 0; i < 9; i++) setTimeout(() => { if (active === "end") burst(innerWidth * (.12 + Math.random() * .76), innerHeight * (.12 + Math.random() * .4), ["#ffd45a","#5dff8c","#4fd8f2","#ff6f5e","#ffffff"], 46, 9, 2); }, i * 420); }
+
+/* Пикселни текстури: рисуват се тук. */
+function texture(colors, ore, seed) {
+  const c = document.createElement("canvas"); c.width = c.height = 16; const x = c.getContext("2d"); let s = seed * 9301 + 49297;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { x.fillStyle = colors[Math.floor(rnd() * colors.length)]; x.fillRect(i, j, 1, 1); }
+  x.fillStyle = ore; for (let k = 0; k < 6; k++) { const a = 2 + Math.floor(rnd() * 10), b = 2 + Math.floor(rnd() * 10); x.fillRect(a, b, 2, 2); x.fillRect(a + 1, b + 1, 2, 1); }
+  x.fillStyle = "rgba(255,255,255,.22)"; x.fillRect(0, 0, 16, 1); x.fillRect(0, 0, 1, 16); x.fillStyle = "rgba(0,0,0,.3)"; x.fillRect(0, 15, 16, 1); x.fillRect(15, 0, 1, 16);
+  return `url(${c.toDataURL()})`;
+}
+const miner = el("canvas", "miner"); miner.width = 12; miner.height = 21;
+(() => { const x = miner.getContext("2d"), r = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  r("#f5b82e", 2, 0, 7, 2); r("#fff3b0", 7, 1, 2, 1); r("#e9b58c", 2, 2, 7, 5); r("#5b3a1e", 2, 2, 1, 3); r("#1d2433", 5, 4, 1, 1); r("#1d2433", 8, 4, 1, 1); r("#b5654a", 6, 6, 2, 1);
+  r("#2f5fd0", 2, 7, 7, 7); r("#234aa8", 2, 7, 2, 7); r("#e9b58c", 9, 8, 2, 2); r("#3b4252", 2, 14, 7, 5); r("#2b303c", 5, 14, 1, 5); r("#5b3a1e", 2, 19, 3, 2); r("#5b3a1e", 6, 19, 3, 2);
+  r("#8a5f3c", 10, 4, 1, 8); r("#4fd8f2", 8, 3, 4, 1); r("#4fd8f2", 11, 4, 1, 1); })();
+function moveMiner() {
+  const i = typeof active === "number" ? active : state.solved[state.world].findIndex(v => !v), b = $("b" + Math.max(0, i));
+  if (b) miner.style.translate = `${b.offsetLeft - miner.offsetWidth * .92}px 0`;
+}
+
+function renderTabs() {
+  const nav = $("worlds"); nav.replaceChildren();
+  WORLDS.forEach((w, i) => {
+    const b = el("button", "tab" + (coreDone(i) ? " done" : ""), `${unlocked(i) ? w.icon : "🔒"} ${w.name}${coreDone(i) ? " ✓" : ""}`);
+    b.disabled = !unlocked(i); b.setAttribute("aria-current", String(i === state.world && active !== "end"));
+    b.onclick = () => { if (!busy) { state.world = i; save(); openWorld(); } }; nav.append(b);
+  });
+  if (allDone()) { const b = el("button", "tab", "🏆 Резултат"); b.setAttribute("aria-current", String(active === "end")); b.onclick = () => { if (!busy) showEnd(); }; nav.append(b); }
+}
+function renderBlocks() {
+  const w = state.world, look = LOOK[w], bar = $("hotbar"); $("dig").hidden = false; backdrop(look.img, look.filter);
+  bar.replaceChildren(miner);
+  WORLDS[w].q.forEach((q, i) => {
+    const bonus = i === 5, done = state.solved[w][i], ore = bonus ? DIAMOND : look.ore, b = el("button", "block" + (done ? " mined" : "") + (active === i ? " active" : ""));
+    b.id = "b" + i; b.style.setProperty("--ore", ore); b.setAttribute("aria-label", (bonus ? "Бонус блок" : `Блок ${i + 1}`) + (done ? ", разбит" : "")); b.disabled = done;
+    if (done) b.append(el("span", "gem"));
+    else { b.style.backgroundImage = texture(look.stone, ore, w * 10 + i + 1); b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="#0b0806" stroke-width="1.1"><path d="M8 1 7 5l3 3-2 3 1 4M7 5 3 6 1 4M10 8l4-1 1 2M8 11l-4 1-1 3"/></svg>'; b.append(el("b", "", bonus ? "💎" : String(i + 1))); }
+    b.onclick = () => openQuestion(i); bar.append(b);
+  });
+  moveMiner();
+}
+function show(node) { $("middle").replaceChildren(node); scrollTo(0, 0); }
+async function travel(w) {
+  busy = true; state.world = w; save(); $("loadingTitle").textContent = `${WORLDS[w].icon} Влизаме: ${WORLDS[w].name}`; $("loading").hidden = false;
+  await wait(650); openWorld(); await wait(750); $("loading").hidden = true; busy = false;
+}
+function openWorld() {
+  active = null; $("start").hidden = true; $("game").hidden = false; renderTabs(); renderBlocks();
+  const w = state.world, W = WORLDS[w], c = el("section", "card"), left = state.solved[w].slice(0, 5).filter(v => !v).length, row = el("div", "row");
+  const meta = el("div", "meta"); meta.append(el("span", "", `${W.icon} ${W.name}`), el("span", "", `Свят ${w + 1} от 4`)); c.append(meta, el("h2", "", W.goal));
+  if (left) {
+    c.append(el("p", "", W.intro), el("p", "", left === 5 ? "Разбий блокове 1–5. 💎 е бонус за бързите." : `Остават ти още ${left} от блокове 1–5.`));
+    const go = el("button", "btn", left === 5 ? "Започвам да копая" : "Копая нататък"); go.onclick = nextBlock; row.append(go);
+  } else {
+    const first = state.tries[w].slice(0, 5).filter(t => t === 1).length; c.append(el("p", "", `Светът е изкопан! От първия път позна ${first} от 5.`));
+    const next = el("button", "btn gold", w < 3 ? `Към ${WORLDS[w + 1].icon} ${WORLDS[w + 1].name}` : "🏆 Виж резултата"); next.onclick = () => { if (!busy) w < 3 ? travel(w + 1) : showEnd(); }; row.append(next);
+    if (!state.solved[w][5]) { const b = el("button", "plain", "💎 Искам бонус въпроса"); b.onclick = () => openQuestion(5); row.append(b); }
+  }
+  c.append(row); show(c);
+}
+function nextBlock() { const i = state.solved[state.world].findIndex(v => !v); if (i < 0 || i === 5) openWorld(); else openQuestion(i); }
+function openQuestion(i) { if (busy) return; active = i; order = shuffle(WORLDS[state.world].q[i].a.length); renderTabs(); renderBlocks(); renderQuestion(); }
+function renderQuestion() {
+  const w = state.world, q = WORLDS[w].q[active], c = el("section", "card"), meta = el("div", "meta"), box = el("div", "answers");
+  meta.append(el("span", "", `${WORLDS[w].icon} ${WORLDS[w].goal}`), el("span", "", active === 5 ? "💎 Бонус" : `Блок ${active + 1} от 5`)); c.append(meta, el("h2", "", q.t));
+  if (q.list) { const ol = el("ol", "steps"); q.list.forEach(s => ol.append(el("li", "", s))); c.append(ol); }
+  order.forEach((k, n) => { const b = el("button", "answer"); b.append(el("i", "", "АБВ"[n]), el("span", "", q.a[k][0])); b.onclick = () => answer(k, b, c); box.append(b); });
+  c.append(box); show(c);
+}
+async function answer(k, btn, card) {
+  if (busy) return; busy = true;
+  const w = state.world, i = active, q = WORLDS[w].q[i], b = $("b" + i), look = LOOK[w], ok = k === 0, r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  state.tries[w][i]++; if (ok) state.solved[w][i] = true; save();
+  btn.classList.add(ok ? "right" : "wrong"); if (!ok) btn.disabled = true;
+  if (ok) {
+    for (let n = 1; n <= 3; n++) { again(miner, "hit"); SFX.hit(); burst(x, y, look.stone, 8, 4, 3); if (n < 3) b.classList.add("c" + n); await wait(210); }
+    const ore = i === 5 ? DIAMOND : look.ore; burst(x, y, [...look.stone, ore, ore], 70, 10, 6); word(x, y - 45, i === 5 ? "💎 Бонус!" : "Разбит!"); SFX.win();
+    b.className = "block mined"; b.disabled = true; b.replaceChildren(el("span", "gem")); renderTabs(); await wait(550);
+  } else { again(miner, "hit"); again(b, "shake"); again(card, "shake"); again($("flash"), "on"); burst(x, y, ["#8b8b8b","#d8d8d8","#ff8a4a"], 16, 5, 3); SFX.lose(); await wait(600); }
+  await popup(ok, q.a[k]); busy = false;
+  if (ok) coreDone(w) ? openWorld() : nextBlock();
+}
+/* Попъп „Защо“: бутонът ОК се отключва след 3 секунди, за да има време за четене. */
+function popup(ok, [text, why]) {
+  return new Promise(done => {
+    const d = $("why"), b = $("whyOk"); let left = WAIT;
+    d.className = "why " + (ok ? "ok" : "no"); $("whyTitle").textContent = ok ? "Вярно! Ето защо:" : "Още не. Ето защо:"; $("whyMine").textContent = "Ти избра: " + text; $("whyText").textContent = why;
+    b.disabled = true; b.textContent = `Прочети… ${left}`; d.showModal();
+    const t = setInterval(() => { if (--left > 0) b.textContent = `Прочети… ${left}`; else { clearInterval(t); b.disabled = false; b.textContent = ok ? "ОК, напред" : "ОК, опитвам пак"; b.focus(); } }, 1000);
+    d.onkeydown = e => { if (e.key === "Escape") e.preventDefault(); }; d.oncancel = e => e.preventDefault();
+    d.onclose = () => { if (!d.open) { clearInterval(t); done(); } }; b.onclick = () => { d.onclose = null; d.close(); done(); };
+  });
+}
+function showEnd() {
+  active = "end"; renderTabs(); $("start").hidden = true; $("game").hidden = false; $("dig").hidden = true; backdrop("night", "none");
+  const p = el("section", "end"), score = WORLDS.map((_, w) => state.tries[w].slice(0, 5).filter(t => t === 1).length), total = score.reduce((a, b) => a + b), low = Math.min(...score);
+  p.append(el("p", "kicker", "🏆 Край на експедицията"), el("h2", "", `От първия път: ${total} от 20`));
+  const tb = el("table"), body = el("tbody"); let n = 0; const cell = c => { const s = el("span", "cell " + c); s.style.animationDelay = n++ * .05 + "s"; return s; };
+  WORLDS.forEach((W, w) => {
+    const tr = el("tr"), cells = el("span", "cells"), td = el("td"); for (let i = 0; i < 5; i++) cells.append(cell(state.tries[w][i] === 1 ? "y" : "n")); if (state.solved[w][5]) cells.append(cell("d"));
+    td.append(cells); tr.append(el("th", "", `${W.icon} ${W.name}`), td, el("td", "", `${score[w]} от 5`)); body.append(tr);
+  });
+  tb.append(body); p.append(tb);
+  const lg = el("div", "legend"); [["y","от първия път"],["n","след още опити"],["d","бонус"]].forEach(([c, t]) => { const s = el("span"); s.append(el("span", "cell " + c), document.createTextNode(t)); lg.append(s); }); p.append(lg);
+  const hard = WORLDS.filter((_, w) => score[w] === low);
+  p.append(el("p", "", low === 5 ? "Позна всичко от първия път. Сега направи истински промпт в Gemini!" : hard.length === 4 ? "Справи се еднакво във всички светове. Помисли кой въпрос те изненада." : `Най-труден ти беше: ${hard.map(h => h.icon + " " + h.name).join(", ")}. Помисли за това, когато пишеш своя промпт.`));
+  p.append(el("p", "remember", "Запомни: Давам материал. Мисля сам/а. Питам „защо“."));
+  const r = el("button", "plain", "Играя отначало"); r.style.justifySelf = "start"; r.onclick = () => { state = fresh(); save(); showStart(); }; p.append(r);
+  show(p); SFX.end(); fireworks();
+}
+function showStart() { active = null; $("game").hidden = true; $("start").hidden = false; backdrop("day", "none"); }
+$("startBtn").onclick = () => { if (!busy) { state.started = true; travel(0); } };
+if (allDone()) showEnd(); else if (state.started) openWorld(); else showStart();
+</script>
+</body>
+</html>
