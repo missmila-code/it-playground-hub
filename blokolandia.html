@@ -330,7 +330,7 @@ const LOOK = [
   { img:"craft", filter:"sepia(.45) saturate(1.5) hue-rotate(-12deg)" }, { img:"night", filter:"hue-rotate(28deg) saturate(1.2)" }
 ];
 /* Позиции на картата в проценти: старт, спирки 1–5, врата, бонус. */
-const SPOTS = [[5,80],[17,58],[31,80],[46,56],[61,80],[75,52],[92,44],[46,16]];
+const SPOTS = [[8,80],[17,58],[31,80],[46,56],[61,80],[75,52],[92,44],[46,16]];
 const WAIT = 3, KEY = "blokolandia-map-v1";
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const fresh = () => ({ started:false, world:0, tries:WORLDS.map(w => w.q.map(() => 0)), solved:WORLDS.map(w => w.q.map(() => false)), open:WORLDS.map(() => false), at:WORLDS.map(() => 0) });
