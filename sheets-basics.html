@@ -347,7 +347,7 @@
             <li><b>2.</b> Хвани <b>синьото квадратче</b> долу вдясно. Курсорът става <b>+</b>.</li>
             <li><b>3.</b> Дърпай надолу до последния ред и пусни.</li>
           </ul>
-          <p class="big-rule">Адресите се сменят сами: на ред 3 формулата е <code>=B3*C3</code>, на ред 4 – <code>=B4*C4</code>.</p>
+          <p class="big-rule">Адресите се сменят сами: на ред 3 формулата е <code>=B3*C3</code> (на ред 4 е <code>=B4*C4</code>).</p>
         </div>
         <div class="demo" data-demo="fill">
           <p class="box-label"><span>Гледай</span><button class="replay" type="button">↻ Отначало</button></p>
@@ -374,7 +374,7 @@
         <div>
           <p class="big-rule"><code>=SUM(B2:B6)</code></p>
           <ul class="rules">
-            <li>Напиши <code>=SUM(</code>, после <b>маркирай диапазона с мишката</b> – адресите се пишат сами.</li>
+            <li>Напиши <code>=SUM(</code> и <b>маркирай диапазона с мишката</b> – адресите се пишат сами.</li>
             <li>Затвори скобата <code>)</code> и натисни <kbd>Enter</kbd>.</li>
             <li>Между адресите има <b>две точки</b> <code>:</code>, не тире.</li>
           </ul>
@@ -401,12 +401,12 @@
       </div>
       <div class="learn">
         <div>
-          <p class="big-rule"><code>=COUNTIF(къде търся, какво търся)</code><br><code>=COUNTIF(A2:A7, "Сини")</code></p>
-          <p class="big-rule"><code>=SUMIF(къде търся, какво търся, какво събирам)</code><br><code>=SUMIF(A2:A7, "Сини", B2:B7)</code></p>
+          <p class="big-rule"><code>=COUNTIF(къде търся; какво търся)</code><br><code>=COUNTIF(A2:A7; "Сини")</code></p>
+          <p class="big-rule"><code>=SUMIF(къде търся; какво търся; какво събирам)</code><br><code>=SUMIF(A2:A7; "Сини"; B2:B7)</code></p>
           <ul class="rules">
-            <li>Текстът и условието се пишат в <b>кавички</b>: <code>"Сини"</code>, <code>"&gt;3"</code>.</li>
+            <li>Текстът и условието се пишат в <b>кавички</b>: <code>"Сини"</code> или <code>"&gt;3"</code></li>
             <li>При SUMIF двата диапазона са <b>еднакво дълги</b>: <code>A2:A7</code> и <code>B2:B7</code>.</li>
-            <li>Ако таблицата не приема запетая между частите, пиши <b>точка и запетая</b>: <code>=COUNTIF(A2:A7; "Сини")</code>.</li>
+            <li>Частите се разделят с <b>точка и запетая</b> <code>;</code> – със запетая излиза грешка.</li>
           </ul>
         </div>
         <div class="demo" data-demo="ifs">
@@ -1002,7 +1002,7 @@
       s.say('2. Къде търсиш? Маркирай отборите A2:A7');
       t = await markRange(s, 'B8', t, 'A2', 'A7', 'ref1');
       s.say('3. Какво търсиш? Пиши в кавички: "Сини"');
-      t = await typeMore(s, 'B8', t, sum ? ',"Сини",' : ',"Сини")', 150);
+      t = await typeMore(s, 'B8', t, sum ? ';"Сини";' : ';"Сини")', 150);
       if (sum) {
         s.say('4. Какво събираш? Маркирай точките B2:B7');
         t = await markRange(s, 'B8', t, 'B2', 'B7', 'ref2');
@@ -1029,9 +1029,9 @@
       const task = document.getElementById('ifTask'), inp = document.getElementById('ifInput'), fb = document.getElementById('ifFb'), sc = document.getElementById('ifScore');
       const TASKS = [
         { q: 'Колко пъти се среща отбор „Червени“?', fn: 'COUNTIF', ok: ['=COUNTIF(A2:A7,"ЧЕРВЕНИ")'], val: '2', word: 'ЧЕРВЕНИ', rows: [3, 6], cols: ['A'],
-          hint: 'Пример: =COUNTIF(A2:A7, "…")' },
+          hint: 'Пример: =COUNTIF(A2:A7; "…")' },
         { q: 'Колко точки имат „Червени“ общо?', fn: 'SUMIF', ok: ['=SUMIF(A2:A7,"ЧЕРВЕНИ",B2:B7)'], val: '5', word: 'ЧЕРВЕНИ', rows: [3, 6], cols: ['A', 'B'],
-          hint: 'Пример: =SUMIF(A2:A7, "…", B2:B7)' },
+          hint: 'Пример: =SUMIF(A2:A7; "…"; B2:B7)' },
         { q: 'Колко резултата са по-големи от 3?', fn: 'COUNTIF', ok: ['=COUNTIF(B2:B7,">3")'], val: '3', word: '>3', rows: [2, 4, 5], cols: ['B'],
           hint: 'Търсиш в точките (B2:B7), а условието е ">3".' }
       ];
@@ -1048,6 +1048,7 @@
         if (/[А-Я]/.test(outside)) return no(outside.indexOf(T.word) >= 0
           ? 'Текстът се пише в кавички: "Червени". Без тях излиза #NAME?.'
           : 'Има кирилица извън кавичките. Адресите и името на функцията се пишат на EN.');
+        if (/,/.test(raw.replace(/[„“”″]/g, '"').replace(/"[^"]*"/g, '""'))) return no('Частите се разделят с точка и запетая ( ; ) – със запетая таблицата дава грешка.');
         if (T.ok.includes(v)) {
           s.set('B8', T.val); s.f.B8 = raw; s.select('B8'); s.flash('B8');
           T.rows.forEach(r => T.cols.forEach(c => s.cell(c + r).classList.add('good')));
@@ -1073,12 +1074,12 @@
     quiz(document.getElementById('ifQuiz'), [
       { q: 'Искаш да разбереш колко ученици са в отбор „Сини“. Коя функция?',
         o: [['SUMIF', false, 'SUMIF събира числа. Тук броиш.'], ['COUNTIF', true, 'COUNTIF брои клетките, които отговарят на условието.'], ['SUM', false, 'SUM събира всичко, без условие.']] },
-      { q: 'Точките са 5, 3, 4, 6, 2, 1. Какво ще покаже <code>=COUNTIF(B2:B7, "&gt;3")</code>?',
+      { q: 'Точките са 5, 3, 4, 6, 2, 1. Какво ще покаже <code>=COUNTIF(B2:B7; "&gt;3")</code>?',
         o: [['15', false, '15 е сборът на 5 + 4 + 6. COUNTIF само брои.'], ['3', true, 'Над 3 са 5, 4 и 6 – три числа.'], ['6', false, '6 е най-голямото число, не броят.']] },
-      { q: 'Какво ще покаже <code>=SUMIF(A2:A7, "Сини", B2:B7)</code>?',
+      { q: 'Какво ще покаже <code>=SUMIF(A2:A7; "Сини"; B2:B7)</code>?',
         o: [['10', true, 'Сините имат 5 + 4 + 1 = 10 точки.'], ['3', false, '3 е колко пъти се среща Сини (COUNTIF).'], ['21', false, '21 са всички точки (SUM).']] },
       { q: 'Коя формула е правилна?',
-        o: [['<code>=COUNTIF(A2:A7, Сини)</code>', false, 'Текстът е без кавички – ще излезе #NAME?.'], ['<code>=COUNTIF("Сини", A2:A7)</code>', false, 'Обратен ред: първо къде търсиш, после какво.'], ['<code>=COUNTIF(A2:A7, "Сини")</code>', true, 'Първо диапазонът, после условието в кавички.']] }
+        o: [['<code>=COUNTIF(A2:A7; Сини)</code>', false, 'Текстът е без кавички – ще излезе #NAME?.'], ['<code>=COUNTIF("Сини"; A2:A7)</code>', false, 'Обратен ред: първо къде търсиш, после какво.'], ['<code>=COUNTIF(A2:A7; "Сини")</code>', true, 'Първо диапазонът, после условието в кавички.']] }
     ]);
 
     const ERRS = [
@@ -1089,7 +1090,7 @@
       ['=B2*C2', '#####', true, '#####', 'Числото е по-широко от колоната.', 'Направи колоната по-широка: двоен клик на линията между буквите горе.'],
       ['=3*2', '6', false, 'Резултатът не се сменя', 'Формулата е с числа, а не с адреси.', 'Пиши адресите: =B2*C2'],
       ['=SUM(B2:B5)', '25', false, 'Сборът е по-малък от очакваното', 'Диапазонът е къс и пропуска клетка.', 'Кликни формулата и провери докъде стига диапазонът.'],
-      ['=COUNTIF(A2:A7,"Синии")', '0', false, 'COUNTIF или SUMIF дава 0', 'Условието не съвпада с текста в клетките: правописна грешка или излишен интервал.', 'Напиши думата точно както е в таблицата.']
+      ['=COUNTIF(A2:A7;"Синии")', '0', false, 'COUNTIF или SUMIF дава 0', 'Условието не съвпада с текста в клетките: правописна грешка или излишен интервал.', 'Напиши думата точно както е в таблицата.']
     ];
     document.getElementById('errCards').innerHTML = ERRS.map(([bar, cell, err, title, why, fix]) =>
       '<div class="errc">' + view(bar.replace(' (липсва =)', ''), cell, err) + '<h4>' + esc(title) + '</h4><p>' + esc(why) + '</p><p class="fix">✓ ' + esc(fix) + '</p></div>').join('');
